@@ -43,7 +43,7 @@
                   class="rounded-sm object-cover transition-transform duration-500 group-hover:scale-105"
                 >
                   <picture class="vp-picture">
-                    <!-- 格式降级：AVIF → WebP → 原始格式 -->
+                    <!-- 格式降级：AVIF → WebP → JXL → 原始格式 -->
                     <source
                       :srcset="buildSrcset(item.cover, 'avif')"
                       type="image/avif"
@@ -52,6 +52,11 @@
                     <source
                       :srcset="buildSrcset(item.cover, 'webp')"
                       type="image/webp"
+                      sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                    <source
+                      :srcset="buildSrcset(item.cover, 'jxl')"
+                      type="image/jxl"
                       sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                     <!-- 兜底 <img>，同样带上原始格式的 srcset -->
