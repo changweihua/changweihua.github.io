@@ -235,7 +235,7 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
   // 定义我们只处理的原始格式
   const SOURCE_FORMATS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff']
   // 定义我们生成的目标格式（不作为输入）
-  const TARGET_FORMATS = ['.jxl', '.avif', '.webp']
+  const TARGET_FORMATS = ['.avif', '.webp']
 
   // 如果文件不是源格式，或者已经是目标格式，则跳过
   if (!SOURCE_FORMATS.includes(ext) || TARGET_FORMATS.includes(ext)) {
@@ -281,11 +281,6 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
           allFormatsExist = allFormatsExist && (await fileExists(avifPath))
         }
 
-        if (cacheEntry.formats.jxl) {
-          const jxlPath = `${baseName}.jxl`
-          allFormatsExist = allFormatsExist && (await fileExists(jxlPath))
-        }
-
         needsProcessing = !allFormatsExist
       }
     }
@@ -328,16 +323,6 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
       formats.avif = true
     } catch (err: any) {
       console.warn(`  ❌ AVIF失败: ${err.message}`)
-    }
-
-    // 3. 处理JXL格式（使用cjxl命令行工具）
-    const jxlPath = `${baseName}.jxl`
-
-    const isJpeg = ['.jpg', '.jpeg'].includes(ext.toLowerCase())
-
-    const jxlGenerated = await generateJXLImage(filePath, jxlPath, metadata, fileSize, isJpeg)
-    if (jxlGenerated) {
-      formats.jxl = true
     }
 
     // 更新缓存

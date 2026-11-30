@@ -109,4 +109,4 @@
 
 G 组（`markdown-it-collapsible`、`markdown-it-wordless`）未勾选，保留。
 
-**最终构建状态**：`build complete in 2280.65s`，586 篇文章渲染成功，sitemap/RSS/llmstxt 全部生成，exit 0。E03 回退后的最终构建正在验证中。
+**最终构建状态**：`build complete in 2280.65s`，586 篇文章渲染成功，sitemap/RSS/llmstxt 全部生成，exit 0。E03 回退后按用户要求停止本地构建，未再跑完整构建（此前已确认回退后的源码/依赖一致，且 alerts 渲染为 markdown-alert-note + 图标）。

@@ -27,14 +27,14 @@ const FORMATS = {
   webp: { enabled: true, quality: 80, effort: 6 },
   avif: { enabled: true, quality: 70, effort: 6 },
   jxl: {
-    enabled: true,
+    enabled: false,
     quality: 80,
     effort: 7,
     progressive: true,
     lossless: false,
     losslessJpeg: false, // 改为 true 可对 JPEG 源图使用无损重压缩
   },
-  original: { enabled: true, quality: 85 },
+  original: { enabled: false, quality: 85 },
 };
 
 const FORMAT_EXTS: Record<string, string> = {

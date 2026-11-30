@@ -100,9 +100,8 @@ const markdown: MarkdownOptions | undefined = {
     md.use(pathHashWrapperPlugin)
     md.use(picturePlugin, {
       containerClasses: ['figure-list', 'image-gallery', 'custom-container'],
-      enableJXL: true,
-      enableAVIF: true,
-      enableWebP: true,
+      // 插件只认 formats；JXL 浏览器支持差，不再生成/输出 JXL 变体
+      formats: ['avif', 'webp'],
       figureClass: 'custom-figure',
       pictureClass: 'custom-picture',
       imgClass: 'custom-img',
