@@ -80,10 +80,8 @@ import 'vitepress-markdown-timeline/dist/theme/index.css'
 
 import '@vitepress-code-preview/container/dist/style.css'
 import 'markdown-it-github-alerts/styles/github-colors-light.css'
-
 import 'markdown-it-github-alerts/styles/github-colors-dark-media.css'
 import 'markdown-it-github-alerts/styles/github-base.css'
-
 import 'vitepress-markmap-preview/dist/index.css'
 // Import CSS styles (both imports work)
 import 'vitepress-plugin-bprogress/style.css'

@@ -9,25 +9,24 @@
 <script setup lang="ts">
   import { onMounted, watch, nextTick } from 'vue'
   import { useTemplateRef } from 'vue'
-  import { Markmap } from 'markmap-view'
-  import { Transformer } from 'markmap-lib'
+  import { parse } from '@markmap/parse'
+  import { Markmap } from '@markmap/view'
 
   const props = defineProps<{
     content: string
   }>()
 
   const containerRef = useTemplateRef<HTMLElement>('containerRef')
-  let mm: any = null
-  const transformer = new Transformer()
+  let mm: InstanceType<typeof Markmap> | null = null
 
   const render = () => {
     if (!containerRef.value) return
     const decoded = decodeURIComponent(props.content)
-    const data = transformer.transform(decoded)
+    const { root } = parse(decoded)
     if (mm) {
-      mm.setData(data)
+      mm.setData(root)
     } else {
-      mm = Markmap.create(containerRef.value, data)
+      mm = Markmap.create(containerRef.value, root)
     }
   }
 

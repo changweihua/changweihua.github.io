@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import random from "random";
 import { onMounted, ref } from "vue";
 
 const siteVisitCount = ref(0);
 const userVisitCount = ref(0);
 
+// 等价于 random.int(min, max)：闭区间均匀整数
+const randomInt = (min: number, max: number) =>
+  Math.floor(Math.random() * (max - min + 1)) + min;
+
 onMounted(function () {
-  siteVisitCount.value = random.int(10000, 50000);
-  userVisitCount.value = random.int(5000, 10000);
+  siteVisitCount.value = randomInt(10000, 50000);
+  userVisitCount.value = randomInt(5000, 10000);
 });
 </script>
 

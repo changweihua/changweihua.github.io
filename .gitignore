@@ -22,3 +22,8 @@ certs
 .codewhale/*
 codewhale-windows-x64.exe
 codewhale-tui-windows-x64.exe
+/.vitepress/dist-bak-20261130
+/.vitepress/dist-bak-round1
+/.vitepress/dist-failed-round2
+/.vitepress/dist-failed-round2b
+/.vitepress/dist-final-prev
