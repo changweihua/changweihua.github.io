@@ -111,7 +111,7 @@ document.addEventListener("mousemove", function (event) {
   left: 50%;
   transform: translate3d(-50%, -50%, 0);
   border-radius: 10px;
-  background: radial-gradient(250px circle at var(--x) var(--y), var(--vp-c-brand) 0, transparent 100%);
+  background: radial-gradient(250px circle at var(--x) var(--y), var(--vp-c-brand-1) 0, transparent 100%);
   ;
 }
 

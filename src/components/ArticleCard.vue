@@ -2,8 +2,8 @@
   <article class="card" @mousemove="handleMouseMove" @mouseleave="handleMouseLeave" ref="articleCard"
     @click="handleMouseClick">
     <div class="card__info-hover flex justify-between">
-      <m-icon class="item" icon="svg-spinners:blocks-wave" :width="20" :height="20" />
-      <m-icon class="item" icon="svg-spinners:clock" :width="20" :height="20" />
+      <m-icon class="item" icon="solar:refresh-bold" :width="20" :height="20" />
+      <m-icon class="item" icon="solar:clock-circle-outline" :width="20" :height="20" />
     </div>
     <div class="card__img"></div>
     <a :href="item.link" class="card_link">
@@ -214,7 +214,7 @@ onUnmounted(() => {
 .click-ripple {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--vp-c-brand-light) 0%, var(--vp-c-brand-soft) 70%);
+  background: radial-gradient(circle, var(--vp-c-brand-2) 0%, var(--vp-c-brand-soft) 70%);
   box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
   transform: translate3d(-50%, -50%, 0) scale(0);
   opacity: 0.4;
@@ -226,7 +226,7 @@ onUnmounted(() => {
 .hover-ripple {
   width: 30px;
   height: 30px;
-  background: radial-gradient(circle, var(--vp-c-brand-light) 0%, var(--vp-c-brand-soft) 70%);
+  background: radial-gradient(circle, var(--vp-c-brand-2) 0%, var(--vp-c-brand-soft) 70%);
   box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
   transition:
     transform 500ms ease-out,
@@ -308,7 +308,7 @@ onUnmounted(() => {
     font-size: 22px;
     letter-spacing: 2px;
     font-weight: 500;
-    color: var(--vp-c-brand);
+    color: var(--vp-c-brand-1);
   }
 
   .card__title {

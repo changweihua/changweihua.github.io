@@ -1,7 +1,12 @@
 :root {
   --vp-font-stack-system: #{vars.$app-font-family};
   --vp-font-stack-code: #{vars.$app-font-family};
-  --vp-nav-bg-color: transparent;
+  /* VitePress 2 导航栏统一由这组变量驱动 */
+  --vp-nav-bg-color: color-mix(in srgb, var(--vp-c-bg) 96%, transparent);
+  --vp-nav-home-bg-color: transparent;
+  --vp-nav-backdrop-filter: saturate(0.3) contrast(3.5) blur(20px);
+  --vp-nav-divider-color: var(--vp-c-gutter);
+  --vp-nav-screen-bg-color: var(--vp-c-bg);
   --vp-font-family-base: #{vars.$app-font-family};
   --font-sans: #{vars.$app-font-family};
   --font-mono: #{vars.$app-font-family};
@@ -160,7 +165,7 @@ a.VPSkipLink::after {
     linear-gradient(45deg,
       var(--vp-c-brand-2),
       var(--vp-c-brand-1),
-      var(--vp-c-brand),
+      var(--vp-c-brand-1),
       var(--vp-c-brand-2)) border-box;
   border-radius: 30px;
 
@@ -180,11 +185,11 @@ a.VPSkipLink::after {
     linear-gradient(135deg,
       var(--vp-c-brand-2),
       var(--vp-c-brand-1),
-      var(--vp-c-brand),
+      var(--vp-c-brand-1),
       var(--vp-c-brand-2)) border-box;
   box-shadow:
     0 0 5px var(--vp-c-brand-1),
-    0 0 20px var(--vp-c-brand);
+    0 0 20px var(--vp-c-brand-1);
 }
 
 /* Focus 状态 */
@@ -196,11 +201,11 @@ a.VPSkipLink::after {
     linear-gradient(45deg,
       var(--vp-c-brand-2),
       var(--vp-c-brand-1),
-      var(--vp-c-brand),
+      var(--vp-c-brand-1),
       var(--vp-c-brand-2)) border-box;
   box-shadow:
     0 0 15px var(--vp-c-brand-1),
-    0 0 25px var(--vp-c-brand);
+    0 0 25px var(--vp-c-brand-1);
   color: #000;
   /* 聚焦时文本颜色 */
 }
@@ -434,7 +439,7 @@ a.VPSkipLink::after {
   // }
 
   .vp-doc strong {
-    color: var(--vp-c-brand-light);
+    color: var(--vp-c-brand-2);
     background: initial;
   }
 
@@ -473,7 +478,8 @@ a.VPSkipLink::after {
 
   .VPNav,
   .VPNavBar {
-    background-color: color-mix(in srgb, var(--vp-c-bg) 96%, transparent) !important;
+    background-color: var(--vp-nav-bg-color) !important;
+    backdrop-filter: var(--vp-nav-backdrop-filter);
   }
 
   @media (min-width: 960px) {
@@ -777,11 +783,11 @@ a.VPSkipLink::after {
   width: max-content;
   min-width: 100%;
 
-  // border: 1px solid var(--vp-c-brand);
+  // border: 1px solid var(--vp-c-brand-1);
   th,
   td {
     /*th, td { ... }是CSS规则，用于样式化 HTML 表格*/
-    border: 1px solid var(--vp-c-brand);
+    border: 1px solid var(--vp-c-brand-1);
     /* 表头th和单元格td之间添加浅灰色实线边框，宽度1像素 */
     overflow: hidden;
     /* 内容溢出时隐藏 */
@@ -790,7 +796,7 @@ a.VPSkipLink::after {
 
   th {
     color: var(--vp-c-white);
-    background-color: var(--vp-c-brand);
+    background-color: var(--vp-c-brand-1);
     /* 表头背景色浅灰色 */
   }
 
@@ -808,7 +814,7 @@ a.VPSkipLink::after {
 
   /* 悬停效果 */
   tr:hover {
-    background-color: var(--vp-c-brand-light);
+    background-color: var(--vp-c-brand-2);
     /* 悬停时变色 */
   }
 }
@@ -861,7 +867,7 @@ h3 {
 }
 
 .vp-table tbody tr:hover {
-  background-color: rgba(var(--vp-c-brand-rgb), 0.08);
+  background-color: color-mix(in srgb, var(--vp-c-brand-1) 8%, transparent);
   transform: translateY(-1px);
 }
 
@@ -871,7 +877,7 @@ h3 {
 }
 
 .vp-table.striped tbody tr:nth-child(even):hover {
-  background-color: rgba(var(--vp-c-brand-rgb), 0.1);
+  background-color: color-mix(in srgb, var(--vp-c-brand-1) 10%, transparent);
 }
 
 /* 卡片式表格 */
@@ -882,7 +888,7 @@ h3 {
 }
 
 .vp-table.card th {
-  background-color: var(--vp-c-brand);
+  background-color: var(--vp-c-brand-1);
   color: white;
 }
 
@@ -909,7 +915,7 @@ h3 {
 }
 
 .vp-table.bordered th {
-  background-color: var(--vp-c-brand);
+  background-color: var(--vp-c-brand-1);
   color: white;
   text-align: center;
 }
@@ -941,7 +947,7 @@ h3 {
 }
 
 ::target-text {
-  background: var(--vp-c-brand);
+  background: var(--vp-c-brand-1);
   color: var(--vp-c-text);
 }
 
@@ -1264,12 +1270,12 @@ table {
 .dark .link.link.active,
 .dark .edit-link-button.edit-link-button,
 .dark .pager-link .title {
-  color: var(--vp-c-brand-lighter);
+  color: var(--vp-c-brand-3);
 }
 
 .dark .vp-doc a:hover,
 .dark .vp-doc a>code:hover {
-  color: var(--vp-c-brand-lightest);
+  color: color-mix(in srgb, var(--vp-c-brand-3) 75%, white);
   opacity: 1;
 }
 
@@ -1634,7 +1640,7 @@ table {
   // background: linear-gradient(
   //   90deg,
   //   transparent,
-  //   var(--vp-c-brand),
+  //   var(--vp-c-brand-1),
   //   transparent
   // );
   border-radius: 1px;
@@ -1644,7 +1650,7 @@ table {
   // background: linear-gradient(
   //   90deg,
   //   transparent,
-  //   var(--vp-c-brand-light),
+  //   var(--vp-c-brand-2),
   //   transparent
   // );
   border-radius: 1px;
@@ -1652,7 +1658,7 @@ table {
 
 .code-bar {
   height: 10px;
-  // background: var(--vp-c-brand);
+  // background: var(--vp-c-brand-1);
   border-radius: 2px;
   opacity: 0.6;
   transition: all 0.3s ease;
@@ -1672,7 +1678,7 @@ table {
 
 /* 深色模式 */
 .dark .code-bar {
-  // background: var(--vp-c-brand-light);
+  // background: var(--vp-c-brand-2);
   opacity: 0.8;
 }
 

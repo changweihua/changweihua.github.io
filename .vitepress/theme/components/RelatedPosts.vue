@@ -82,6 +82,6 @@ const related = computed<Post[]>(() => {
 }
 
 .post-item a:hover {
-  color: var(--vp-c-brand);
+  color: var(--vp-c-brand-1);
 }
 </style>

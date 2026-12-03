@@ -14,7 +14,9 @@
   const enableTransitions = () =>
     'startViewTransition' in document && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
 
-  provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
+  // VitePress 2 推荐：通过 `toggle-appearance` 注入接管默认外观开关，
+  // 只负责写入过渡所需的 CSS 变量，动画本身交给伪元素 CSS。
+  provide('toggle-appearance', ({ clientX, clientY }: MouseEvent) => {
     if (!inBrowser) return
 
     if (!enableTransitions()) {
@@ -22,33 +24,23 @@
       return
     }
 
-    const clipPath = [
-      `circle(0px at ${x}px ${y}px)`,
-      `circle(${Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      )}px at ${x}px ${y}px)`
-    ]
+    const x = (100 * clientX) / innerWidth
+    const y = (100 * clientY) / innerHeight
+    const maxRadius =
+      (100 *
+        Math.hypot(
+          Math.max(clientX, innerWidth - clientX),
+          Math.max(clientY, innerHeight - clientY)
+        )) /
+      (Math.hypot(innerWidth, innerHeight) / Math.SQRT2)
 
-    await document.startViewTransition(async () => {
+    document.documentElement.style.setProperty('--switch-x', `${x}%`)
+    document.documentElement.style.setProperty('--switch-y', `${y}%`)
+    document.documentElement.style.setProperty('--switch-r', `${maxRadius}%`)
+
+    document.startViewTransition(async () => {
       isDark.value = !isDark.value
       await nextTick()
-    }).ready
-
-    const parallelAnimations = [
-      document.documentElement.animate(
-        { clipPath: isDark.value ? clipPath.reverse() : clipPath },
-        {
-          duration: 300,
-          easing: 'cubic-bezier(.76,.32,.29,.99)',
-          fill: 'both',
-          pseudoElement: `::view-transition-${isDark.value ? 'old' : 'new'}(root)`
-        }
-      )
-    ]
-
-    Promise.all(parallelAnimations.map((anim) => anim.finished)).then(() => {
-      console.log('所有并行动画完成')
     })
   })
 
@@ -96,7 +88,7 @@
 
 <template>
   <!-- 模板部分保持不变 -->
-  <div class="page-content view-transition-container">
+  <div class="page-content">
     <DefaultTheme.Layout>
       <template
         v-for="(slotKey, slotIndex) in slots"
@@ -168,31 +160,33 @@
     transform: translateY(0);
   }
 
-  /* View Transitions API 样式 */
-  .view-transition-container {
-    view-transition-name: page-container;
-  }
-
-  ::view-transition-old(page-container),
-  ::view-transition-new(page-container) {
-    animation-duration: 0.5s;
-    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
-  }
-
-  ::view-transition-old(layout),
-  ::view-transition-new(layout) {
+  /* VitePress 2 外观切换：root 快照的圆形扩散 / 收缩 */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
   }
 
-  ::view-transition-old(layout),
-  .dark::view-transition-new(layout) {
-    animation: fade-out 0.3s ease;
+  ::view-transition-new(root) {
+    animation: switch-appearance 300ms ease-in;
   }
 
-  ::view-transition-new(layout),
-  .dark::view-transition-old(layout) {
-    animation: fade-in 0.3s ease;
+  .dark::view-transition-new(root) {
+    animation: none;
+  }
+
+  .dark::view-transition-old(root) {
+    animation: switch-appearance 300ms ease-in reverse forwards;
+    z-index: 1;
+  }
+
+  @keyframes switch-appearance {
+    from {
+      clip-path: circle(0 at var(--switch-x, 50%) var(--switch-y, 50%));
+    }
+    to {
+      clip-path: circle(var(--switch-r, 150%) at var(--switch-x, 50%) var(--switch-y, 50%));
+    }
   }
 
   /* 动画效果 */
@@ -270,7 +264,7 @@
     pointer-events: none;
     mix-blend-mode: screen;
     z-index: 10;
-    background-color: var(--vp-c-brand);
+    background-color: var(--vp-c-brand-1);
     box-shadow:
       0px 0px 8px 0px #fdfca9 inset,
       0px 0px 24px 0px #ffeb3b,

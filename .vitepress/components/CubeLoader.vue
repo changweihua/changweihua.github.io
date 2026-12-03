@@ -43,7 +43,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 .loadingspinner div {
   display: inline-block;
-  background: var(--vp-c-brand-light);
+  background: var(--vp-c-brand-2);
   /*background: var(--text-color);*/
   /*box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);*/
   border: none;

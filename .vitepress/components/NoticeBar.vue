@@ -19,7 +19,7 @@
 
 .sound {
   height: 38px;
-  background-color: var(--vp-c-brand-light, #e9e4f5);
+  background-color: var(--vp-c-brand-2, #e9e4f5);
   opacity: 0.65;
   color: var(--vp-c-text);
   border-radius: 20px;

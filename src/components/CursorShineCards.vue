@@ -183,7 +183,7 @@ function handleCardElMouseProperty(e: MouseEvent) {
     const y = e.clientY - rect.top
     card.style.setProperty('--x', `${x}px`)
     card.style.setProperty('--y', `${y}px`)
-    card.style.setProperty('--fl-color', 'var(--vp-c-brand)')
+    card.style.setProperty('--fl-color', 'var(--vp-c-brand-1)')
   }
 }
 

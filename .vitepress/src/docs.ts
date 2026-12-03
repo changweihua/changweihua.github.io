@@ -7,6 +7,17 @@ const docsConfig: UserConfig<DefaultTheme.Config> = {
   titleTemplate: ':title | CMONO.NET',
   description: '个人在线',
   appearance: true,
+  // VitePress 2 只收集 SSR 阶段渲染的图标；以下图标只在 ClientOnly 区域出现
+  icons: {
+    include: [
+      'solar:tag-bold',
+      'solar:user-bold',
+      'solar:stopwatch-bold',
+      'solar:clock-circle-bold',
+      'solar:refresh-bold',
+      'solar:clock-circle-outline'
+    ]
+  },
   lang: 'zh-CN',
   head: [
     // ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],

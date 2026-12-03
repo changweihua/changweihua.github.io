@@ -314,7 +314,7 @@ function handleSwipe() {
 }
 
 .member-name {
-  color: var(--vp-c-brand, rgb(8, 42, 123));
+  color: var(--vp-c-brand-1, rgb(8, 42, 123));
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 10px;
@@ -369,7 +369,7 @@ function handleSwipe() {
 }
 
 .dot.active {
-  background: var(--vp-c-brand, rgb(8, 42, 123));
+  background: var(--vp-c-brand-1, rgb(8, 42, 123));
   transform: scale(1.2);
 }
 
@@ -395,7 +395,7 @@ function handleSwipe() {
 }
 
 .nav-arrow:hover {
-  background: var(--vp-c-brand, rgba(0, 0, 0, 0.8));
+  background: var(--vp-c-brand-1, rgba(0, 0, 0, 0.8));
   transform: translateY(-50%) scale(1.1);
 }
 

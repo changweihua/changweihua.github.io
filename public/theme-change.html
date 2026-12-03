@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>深色模式切换动画（修正版）</title>
+    <title>主题切换动画（View Transitions）</title>
 
     <!-- Element Plus 样式与暗色变量 -->
     <link
@@ -52,26 +52,34 @@
     </style>
 
     <style>
-      ::view-transition-new(root),
-      ::view-transition-old(root) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
         animation: none;
         mix-blend-mode: normal;
       }
 
-      ::view-transition-old(root) {
-        z-index: 1;
-      }
-
       ::view-transition-new(root) {
-        z-index: 2147483646;
-      }
-
-      html.dark::view-transition-old(root) {
-        z-index: 2147483646;
+        animation: switch-appearance 300ms ease-in;
       }
 
       html.dark::view-transition-new(root) {
+        animation: none;
+      }
+
+      html.dark::view-transition-old(root) {
+        animation: switch-appearance 300ms ease-in reverse forwards;
         z-index: 1;
+      }
+
+      @keyframes switch-appearance {
+        from {
+          clip-path: circle(0 at var(--switch-x, 50%) var(--switch-y, 50%));
+        }
+        to {
+          clip-path: circle(
+            var(--switch-r, 150%) at var(--switch-x, 50%) var(--switch-y, 50%)
+          );
+        }
       }
 
       input::placeholder,
@@ -141,16 +149,9 @@
         localStorage.setItem("theme", isDark ? "dark" : "light");
       }
 
-      function computeMaxRadius(x, y) {
-        const maxX = Math.max(x, window.innerWidth - x);
-        const maxY = Math.max(y, window.innerHeight - y);
-        return Math.hypot(maxX, maxY);
-      }
-
       const app = createApp({
         setup() {
           const isDark = ref(false);
-          let tempViewStyle = null; // 保存临时注入的 style 元素引用，方便清理
 
           const initTheme = () => {
             const saved = localStorage.getItem("theme");
@@ -162,49 +163,35 @@
             setupThemeClass(next);
           };
 
-          const cleanTempStyle = () => {
-            if (tempViewStyle && tempViewStyle.parentNode) {
-              tempViewStyle.parentNode.removeChild(tempViewStyle);
-              tempViewStyle = null;
-            }
-          };
-
           function onToggleClick(event) {
-            const isAppearanceTransition =
+            const enableTransitions =
               document.startViewTransition &&
               !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (!isAppearanceTransition || !event) {
+
+            if (!enableTransitions || !event) {
               isDark.value = !isDark.value;
+              setupThemeClass(isDark.value);
               return;
             }
-            const x = event.clientX;
-            const y = event.clientY;
-            const endRadius = computeMaxRadius(x, y);
-            const transition = document.startViewTransition(async () => {
+
+            const x = (100 * event.clientX) / innerWidth;
+            const y = (100 * event.clientY) / innerHeight;
+            const maxRadius =
+              (100 *
+                Math.hypot(
+                  Math.max(event.clientX, innerWidth - event.clientX),
+                  Math.max(event.clientY, innerHeight - event.clientY)
+                )) /
+              (Math.hypot(innerWidth, innerHeight) / Math.SQRT2);
+
+            document.documentElement.style.setProperty("--switch-x", `${x}%`);
+            document.documentElement.style.setProperty("--switch-y", `${y}%`);
+            document.documentElement.style.setProperty("--switch-r", `${maxRadius}%`);
+
+            document.startViewTransition(async () => {
               isDark.value = !isDark.value;
               setupThemeClass(isDark.value);
               await nextTick();
-            });
-            console.log(endRadius, "🎈");
-
-            transition.ready.then(() => {
-              const clipPath = [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ];
-              document.documentElement.animate(
-                {
-                  clipPath: isDark.value ? [...clipPath].reverse() : clipPath,
-                },
-                {
-                  duration: 450,
-                  easing: "ease-in",
-                  fill: "both",
-                  pseudoElement: isDark.value
-                    ? "::view-transition-old(root)"
-                    : "::view-transition-new(root)",
-                }
-              );
             });
           }
 

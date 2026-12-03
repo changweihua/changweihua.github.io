@@ -45,7 +45,7 @@
       <span class="clip active-menu">{{ name }}</span>
       <svg
         style="
-          color: var(--vp-c-brand);
+          color: var(--vp-c-brand-1);
           position: absolute;
           z-index: -1;
           top: 1.2em;
@@ -242,16 +242,16 @@
   }
 
   .border-around:hover::before {
-    border-top: 2px solid var(--vp-c-brand-light);
-    border-right: 2px solid var(--vp-c-brand-light);
+    border-top: 2px solid var(--vp-c-brand-2);
+    border-right: 2px solid var(--vp-c-brand-2);
     transition:
       width 0.3s ease-out,
       height 0.3s ease-out 0.3s;
   }
 
   .border-around:hover::after {
-    border-bottom: 2px solid var(--vp-c-brand-light);
-    border-left: 2px solid var(--vp-c-brand-light);
+    border-bottom: 2px solid var(--vp-c-brand-2);
+    border-left: 2px solid var(--vp-c-brand-2);
     transition:
       border-color 0s ease-out 0.6s,
       width 0.3s ease-out 0.6s,
@@ -264,16 +264,16 @@
       radial-gradient(
           circle at 10px -7px,
           transparent 8px,
-          var(--vp-c-brand-light) 8px,
-          var(--vp-c-brand-light) 9px,
+          var(--vp-c-brand-2) 8px,
+          var(--vp-c-brand-2) 9px,
           transparent 9px
         )
         repeat-x,
       radial-gradient(
           circle at 10px 27px,
           transparent 8px,
-          var(--vp-c-brand-light) 8px,
-          var(--vp-c-brand-light) 9px,
+          var(--vp-c-brand-2) 8px,
+          var(--vp-c-brand-2) 9px,
           transparent 9px
         )
         repeat-x;

@@ -111,7 +111,7 @@
     font-size: 22px;
     letter-spacing: 2px;
     font-weight: 500;
-    color: var(--vp-c-brand);
+    color: var(--vp-c-brand-1);
   }
 
   .card__title {

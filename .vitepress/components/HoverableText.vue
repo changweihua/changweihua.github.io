@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
 .container {
   --border-right: 6px;
   --text-stroke-color: var(--vp-c-text-1);
-  --animation-color: var(--vp-c-brand);
+  --animation-color: var(--vp-c-brand-1);
   --fs-size: 2em;
   letter-spacing: 2px;
   text-decoration: none;

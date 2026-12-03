@@ -1,66 +1,48 @@
+/**
+ * 彩虹主题动画（VitePress 2）
+ * 只驱动 v2 的 brand-1/2/3/soft，不再定义 v1 的 brand-light/dark 色阶。
+ */
 @keyframes rainbow {
   0% {
     --vp-c-brand-1: #00a98e;
-    --vp-c-brand-light: #4ad1b4;
-    --vp-c-brand-lighter: #78fadc;
-    --vp-c-brand-dark: #008269;
-    --vp-c-brand-darker: #005d47;
-    --vp-c-brand-next: #009ff7;
+    --vp-c-brand-2: #4ad1b4;
+    --vp-c-brand-3: #78fadc;
+    --vp-c-brand-soft: rgba(0, 169, 142, 0.14);
   }
 
   25% {
     --vp-c-brand-1: #00a6e2;
-    --vp-c-brand-light: #56cdff;
-    --vp-c-brand-lighter: #87f6ff;
-    --vp-c-brand-dark: #0080b9;
-    --vp-c-brand-darker: #005c93;
-    --vp-c-brand-next: #9280ed;
+    --vp-c-brand-2: #56cdff;
+    --vp-c-brand-3: #87f6ff;
+    --vp-c-brand-soft: rgba(0, 166, 226, 0.14);
   }
 
   50% {
     --vp-c-brand-1: #c76dd1;
-    --vp-c-brand-light: #f194fa;
-    --vp-c-brand-lighter: #ffbcff;
-    --vp-c-brand-dark: #9e47a9;
-    --vp-c-brand-darker: #772082;
-    --vp-c-brand-next: #eb6552;
+    --vp-c-brand-2: #f194fa;
+    --vp-c-brand-3: #ffbcff;
+    --vp-c-brand-soft: rgba(199, 109, 209, 0.14);
   }
 
   75% {
     --vp-c-brand-1: #e95ca2;
-    --vp-c-brand-light: #ff84ca;
-    --vp-c-brand-lighter: #ffadf2;
-    --vp-c-brand-dark: #be317d;
-    --vp-c-brand-darker: #940059;
-    --vp-c-brand-next: #d17a2a;
+    --vp-c-brand-2: #ff84ca;
+    --vp-c-brand-3: #ffadf2;
+    --vp-c-brand-soft: rgba(233, 92, 162, 0.14);
   }
 
   100% {
     --vp-c-brand-1: #00a98e;
-    --vp-c-brand-light: #4ad1b4;
-    --vp-c-brand-lighter: #78fadc;
-    --vp-c-brand-dark: #008269;
-    --vp-c-brand-darker: #005d47;
-    --vp-c-brand-next: #009ff7;
+    --vp-c-brand-2: #4ad1b4;
+    --vp-c-brand-3: #78fadc;
+    --vp-c-brand-soft: rgba(0, 169, 142, 0.14);
   }
 }
 
 :root {
-  // --vp-c-brand-1: #00a8cf;
-  --vp-c-brand-light: #52cff7;
-  --vp-c-brand-lighter: #82f8ff;
-  --vp-c-brand-dark: #0082a7;
-  --vp-c-brand-darker: #005e81;
-  --vp-c-brand-next: #638af8;
   animation: rainbow 40s linear infinite;
 }
 
 html:not(.rainbow) {
-  // --vp-c-brand-1: #00a8cf;
-  --vp-c-brand-light: #52cff7;
-  --vp-c-brand-lighter: #82f8ff;
-  --vp-c-brand-dark: #0082a7;
-  --vp-c-brand-darker: #005e81;
-  --vp-c-brand-next: #638af8;
   animation: none !important;
 }

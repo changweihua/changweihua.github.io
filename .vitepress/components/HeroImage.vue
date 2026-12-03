@@ -95,13 +95,13 @@ svg {
   width: 100%;
   height: 100%;
   font-size: 3em;
-  fill: var(--vp-c-brand);
+  fill: var(--vp-c-brand-1);
 }
 
 text {
   font-size: 16px;
   cursor: pointer;
-  fill: var(--vp-c-brand);
+  fill: var(--vp-c-brand-1);
   transition: fill 0.3s;
 }
 

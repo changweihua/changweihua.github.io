@@ -16,7 +16,6 @@
               :src="`${item.cover || '/logo.png'}`"
               :alt="item.cover"
             />
-            <!-- <Icon v-else icon="logos:active-campaign" /> -->
           </div>
           <div class="p-8">
             <div
@@ -71,13 +70,13 @@ const props = defineProps({
 <style scoped>
 .waving-border {
   transition: ease-in-out 0.3s;
-  background: linear-gradient(0, var(--vp-c-brand) 2px, var(--vp-c-brand) 2px)
+  background: linear-gradient(0, var(--vp-c-brand-1) 2px, var(--vp-c-brand-1) 2px)
       no-repeat,
-    linear-gradient(-90deg, var(--vp-c-brand) 2px, var(--vp-c-brand) 2px)
+    linear-gradient(-90deg, var(--vp-c-brand-1) 2px, var(--vp-c-brand-1) 2px)
       no-repeat,
-    linear-gradient(-180deg, var(--vp-c-brand) 2px, var(--vp-c-brand) 2px)
+    linear-gradient(-180deg, var(--vp-c-brand-1) 2px, var(--vp-c-brand-1) 2px)
       no-repeat,
-    linear-gradient(-270deg, var(--vp-c-brand) 2px, var(--vp-c-brand) 2px)
+    linear-gradient(-270deg, var(--vp-c-brand-1) 2px, var(--vp-c-brand-1) 2px)
       no-repeat;
   background-size: 0 2px, 2px 0, 0 2px, 2px 0;
   background-position: left top, right top, right bottom, left bottom;

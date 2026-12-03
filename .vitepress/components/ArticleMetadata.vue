@@ -5,15 +5,15 @@
       原创
     </span>
     <span class="flex items-center justify-center gap-1">
-      <m-icon icon="basil:user-solid" />
+      <m-icon icon="solar:user-bold" />
       常伟华
     </span>
     <span class="flex items-center justify-center gap-1 highlight" :style="{ '--num': readCost }">
-      <m-icon icon="ion:timer" />
+      <m-icon icon="solar:stopwatch-bold" />
       阅读&ensp;{{ readCost }}&ensp;分钟
     </span>
     <span class="flex items-center justify-center gap-1">
-      <m-icon icon="tabler:clock-filled" />
+      <m-icon icon="solar:clock-circle-bold" />
       发布&ensp;{{ getFromNow(date) }}
     </span>
   </div>

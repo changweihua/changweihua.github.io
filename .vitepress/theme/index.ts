@@ -1,6 +1,5 @@
 import type { Theme } from 'vitepress'
 import { icons } from '@iconify-json/logos'
-import { Icon } from '@iconify/vue'
 import elkLayouts from '@mermaid-js/layout-elk'
 import zenuml from '@mermaid-js/mermaid-zenuml'
 import BackToTopButton from '@belikellwyd/vitepress-back-to-top-button'
@@ -33,6 +32,7 @@ import SnakeTimeline from '../components/SnakeTimeline.vue'
 import RelatedPosts from './components/RelatedPosts.vue'
 import PrevNextByDate from './components/PrevNextByDate.vue'
 import Markmap from './components/Markmap.vue'
+import MIcon from '../components/MIcon.vue'
 import RainbowAnimationSwitcher from '../components/RainbowAnimationSwitcher.vue'
 import directives from '../directives/index.ts'
 // 导入hooks
@@ -96,9 +96,10 @@ mermaid.registerLayoutLoaders(elkLayouts)
 import Vue3TouchEvents, { type Vue3TouchEventsOptions } from 'vue3-touch-events'
 
 export default {
-  ...DefaultTheme,
-  NotFound: () => h(PageLost), // <- this is a Vue 3 functional component
-  // extends: DefaultTheme,
+  // VitePress 2: 用 extends 让默认主题的 enhanceApp / setup 按基类优先顺序链接，
+  // 不要用 `...DefaultTheme` 手动展开后自己调用 enhanceApp。
+  extends: DefaultTheme,
+  // 404 通过 Layout 的 'not-found' 插槽渲染，旧的 NotFound 字段已废弃。
   // 使用注入插槽的包装组件覆盖 Layout
   // Layout: MyLayout,
   Layout() {
@@ -346,7 +347,6 @@ export default {
   },
   enhanceApp: async (ctx) => {
     const { app, router } = ctx
-    DefaultTheme.enhanceApp(ctx)
 
     // vitepressNprogress(ctx);
 
@@ -419,7 +419,7 @@ export default {
       app.component('ProjectLab', ProjectLab)
       app.component('CarouselCard', CarouselCard)
       app.component('MarkdownEChart', MarkdownEChart)
-      app.component('m-icon', Icon)
+      app.component('m-icon', MIcon)
       app.component('GlossaryTooltip', GlossaryTooltip)
       app.component('HtmlPreview', HtmlPreview)
       app.component('RainbowAnimationSwitcher', RainbowAnimationSwitcher)

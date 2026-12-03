@@ -14,19 +14,19 @@
         </div>
         <div class="flex justify-between items-center text-slate-600">
           <span class="flex items-center gap-2">
-            <Icon icon="octicon:location-16" />
+            <m-icon icon="solar:map-point-bold" />
             <span>无锡</span>
           </span>
           <span class="flex items-center gap-2">
-            <Icon icon="ps:work-case" />
+            <m-icon icon="solar:case-bold" />
             <span>全栈开发</span>
           </span>
         </div>
         <div class="flex justify-between text-2xl text-gray-600">
-          <Icon icon="iconamoon:email-fill" />
-          <Icon icon="bxl:github" />
-          <Icon icon="bxl:tiktok" />
-          <Icon icon="codicon:twitter" />
+          <m-icon icon="solar:letter-bold" />
+          <m-icon icon="simple-icons:github" />
+          <m-icon icon="simple-icons:tiktok" />
+          <m-icon icon="simple-icons:twitter" />
         </div>
         <div class="text-xs leading-5 text-gray-500">
           .NET · Vue · UnoCSS · AntDesign Vue · TDesign MiniProgram ·
@@ -48,7 +48,6 @@
 </template>
 
 <script setup lang="ts">
-import { Icon } from "@iconify/vue";
 // import { faker } from "@faker-js/faker";
 // import party from "@/lotties/party.json";
 // import world from "@/lotties/colorfulworld.json";

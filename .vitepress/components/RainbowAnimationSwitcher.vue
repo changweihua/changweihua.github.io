@@ -3,7 +3,6 @@
   import { inBrowser } from 'vitepress'
   import { computed, watch } from 'vue'
   import RainbowSwitcher from './RainbowSwitcher.vue'
-  import { Icon } from '@iconify/vue'
 
   // 添加 defineOptions 禁用属性自动继承
   defineOptions({ inheritAttrs: false })

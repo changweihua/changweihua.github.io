@@ -73,7 +73,6 @@
     "@dicebear/styles": "^11.2.0",
     "@faker-js/faker": "^10.6.0",
     "@fingerprintjs/fingerprintjs": "^5.3.0",
-    "@iconify/vue": "^5.0.5",
     "@imdevesh/multiavatar": "^1.0.8",
     "@lottiefiles/dotlottie-vue": "^0.13.3",
     "@markmap/parse": "^1.1.2",
