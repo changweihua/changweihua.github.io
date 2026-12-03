@@ -75,7 +75,7 @@ node -e "console.log(Buffer.from(process.argv[1].split('.')[1],'base64url').toSt
 
 签名的输入是 `header段 + "." + payload段` 这个字符串——注意是编码后的两段原文，不是解码出来的对象。所以只要这两段里任何一个字节变了，签名就对不上。改 payload 会被抓到，改 header 里一个跟算法毫不相干的字段也会：
 
-```t
+```ts
 const sign = (h, p) => createHmac('sha256', secret).update(`${h}.${p}`).digest('base64url');
 
 // 把 role 从 user 改成 admin，签名段沿用原来的

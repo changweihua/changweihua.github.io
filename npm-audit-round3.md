@@ -214,3 +214,23 @@ lock 连带清掉 39 个包，包括 `@devframes/agentic` / `@devframes/service-
 ### S3 · 低：博客 `:::demo` 容器里的真实依赖，历史证明删了会炸构建
 
 `copy-to-clipboard`、`open-props`、`nanoid` 等曾在前几轮被删，因构建报错已恢复。它们出现在 `:::demo` 可运行演示容器中，不是静态代码块。判断标准：**有 `:::demo` 容器 = 真实依赖；只有 ` ``` ` 代码块 = 文档示例**。
+
+---
+
+## 12. CI 构建失败修复（补充）
+
+CI 构建 3m24s 后失败，阻塞错误：`[UNRESOLVED_IMPORT] Could not resolve '/images/arcane.jpeg' in zh-CN/blog/2026-12/arcane.md`。
+
+**根因**：文章 `zh-CN/blog/2026-12/arcane.md:22` 写的是 `/images/arcane.jpeg`，仓库中实际文件是 `public/images/arcane-1.jpeg`（已跟踪）。全仓扫描 122 个 markdown 图片引用，只有这一处真实缺失；其他看似缺失的引用是 URL 编码或文件名带括号造成的误报，文件都存在。
+
+**修复清单（6 处 / 5 个文件）**
+
+| 文件 | 问题 | 修复 |
+|---|---|---|
+| `zh-CN/blog/2026-12/arcane.md` | 图片路径 `arcane.jpeg` 不存在 | 改为 `arcane-1.jpeg` |
+| `.vitepress/config.ts` | Vite 8 已弃用 `css.devSourcemap` | 移到 `dev.sourcemap.css = true` |
+| `zh-CN/blog/2026-10/JWT-Sign.md` | 代码围栏语言写成 `t`，shiki 回退 txt | 改为 `ts` |
+| `.vitepress/theme/styles/mi-sans.scss` | `SemiBold` 与实际文件名 `Semibold` 大小写不符，Linux 下找不到 | 改为 `Semibold` |
+| `src/components/ArticleCard.vue` / `CardListView.vue` | 引用不存在的 `default-cover.avif` | 改为 `default-cover-800w.avif` |
+
+**验证**：30 个字体文件（10 字重 × 3 格式）全部存在；122 个 markdown 图片引用零真实缺失；tsx 加载 vite / vitepress 配置成功，`dev.sourcemap.css = true` 且旧字段已清空；`git diff --check` 干净。按要求未跑本地构建，最终以 CI 结果为准。

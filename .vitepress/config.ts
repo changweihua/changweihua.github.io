@@ -271,6 +271,11 @@ export default withMermaid({
         }
       }
     },
+    dev: {
+      sourcemap: {
+        css: true
+      }
+    },
     css: {
       lightningcss: {
         errorRecovery: true,
@@ -285,7 +290,6 @@ export default withMermaid({
           pattern: '[name]__[local]___[hash]'
         }
       },
-      devSourcemap: true,
       preprocessorMaxWorkers: 3,
       preprocessorOptions: {
         scss: {

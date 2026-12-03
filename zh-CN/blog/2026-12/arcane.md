@@ -19,7 +19,7 @@ cover: /covers/docker.svg
 
 `arcane` —— 一款开源自托管的 Docker 管理面板，UI 设计现代清爽，资源占用低，低配主机也能流畅运行。
 
-![示例图](/images/arcane.jpeg){data-zoomable}
+![示例图](/images/arcane-1.jpeg){data-zoomable}
 
 对比 Portainer 这类老牌面板，arcane 胜在简洁、轻量化，上手几乎没有门槛，很适合 Homelab 玩家和个人服务器日常运维。
 

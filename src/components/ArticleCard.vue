@@ -240,9 +240,9 @@ onUnmounted(() => {
   .card .card__img--hover {
     background-image: url('/images/default-cover.jpg');
     /* 现代浏览器优先使用AVIF，然后是WebP，最后JPEG */
-      background-image: url("/images/default-cover.avif");
+      background-image: url("/images/default-cover-800w.avif");
       background-image:
-        -webkit-image-set(url("/images/default-cover.avif") type("image/avif"),
+        -webkit-image-set(url("/images/default-cover-800w.avif") type("image/avif"),
           url("/images/default-cover.webp") type("image/webp"),
           url("/images/default-cover.jpg") type("image/jpeg"));
   }
