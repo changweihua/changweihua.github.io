@@ -1,9 +1,9 @@
 <!-- .vitepress/theme/components/Markmap.vue -->
 <template>
-  <div
+  <svg
     class="markmap-container"
     ref="containerRef"
-  ></div>
+  ></svg>
 </template>
 
 <script setup lang="ts">
@@ -16,7 +16,7 @@
     content: string
   }>()
 
-  const containerRef = useTemplateRef<HTMLElement>('containerRef')
+  const containerRef = useTemplateRef<SVGSVGElement>('containerRef')
   let mm: InstanceType<typeof Markmap> | null = null
 
   const render = () => {
@@ -24,7 +24,7 @@
     const decoded = decodeURIComponent(props.content)
     const { root } = parse(decoded)
     if (mm) {
-      mm.setData(root)
+      mm.setTree(root)
     } else {
       mm = Markmap.create(containerRef.value, root)
     }
@@ -39,7 +39,11 @@
 
 <style scoped>
   .markmap-container {
+    display: block;
     width: 100%;
     height: 500px;
+    --mm-text: var(--vp-c-text-1);
+    --mm-bg: var(--vp-c-bg-soft);
+    --mm-link: var(--vp-c-brand-1);
   }
 </style>

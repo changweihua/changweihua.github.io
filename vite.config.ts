@@ -192,19 +192,13 @@ export default defineConfig(({ mode }) => {
         'medium-zoom',
         '@vueuse/components',
         'deepmerge-ts',
-        'random',
         'vitepress-component-medium-zoom',
         'vitepress-plugin-llmstxt/client',
         // 第二次才发现的，强制提前构建
-        '@tombcato/smart-ticker/vue',
         'dompurify',
         'marked'
       ],
       exclude: ['vitepress', 'echarts', 'three']
-    },
-
-    devtools: {
-      enabled: true
     }
   }
 })

@@ -7,7 +7,6 @@ import MarkdownItCollapsible from 'markdown-it-collapsible'
 import { groupIconMdPlugin } from 'vitepress-plugin-group-icons'
 import MarkdownItGitHubAlerts from 'markdown-it-github-alerts'
 import markdownItTableExt from 'markdown-it-multimd-table-ext'
-import { vitepressMarkmapPreview } from 'vitepress-markmap-preview'
 import { containerPreview, componentPreview } from '@vitepress-demo-preview/plugin'
 import { vitepressDemoPlugin } from 'vitepress-better-demo-plugin'
 import { resolve } from 'path'
@@ -167,9 +166,6 @@ const markdown: MarkdownOptions | undefined = {
       docRoot,
       demoBlockReg: /^code-demo\s*(.*)$/ // 使用时语法：::: code-demo
     })
-
-    // ========== 3. 其他插件 ==========
-    vitepressMarkmapPreview(md as any, { showToolbar: false })
 
     // ========== 4. 集中式 fence 分发器 ==========
     // 所有 fence 相关处理统一在此处，避免多个插件链式覆写 fence 的脆弱性

@@ -41,7 +41,6 @@ import AnimatingLayout from './AnimatingLayout.vue'
 import HeroWrapper from './components/HeroWrapper.vue'
 import GitHubCorner from './components/GitHubCorner.vue'
 import Llmstxt from './components/llmstxt.vue'
-import { initComponent } from 'vitepress-markmap-preview/component'
 import 'virtual:uno.css'
 
 import 'virtual:group-icons.css'
@@ -82,7 +81,6 @@ import '@vitepress-code-preview/container/dist/style.css'
 import 'markdown-it-github-alerts/styles/github-colors-light.css'
 import 'markdown-it-github-alerts/styles/github-colors-dark-media.css'
 import 'markdown-it-github-alerts/styles/github-base.css'
-import 'vitepress-markmap-preview/dist/index.css'
 // Import CSS styles (both imports work)
 import 'vitepress-plugin-bprogress/style.css'
 
@@ -355,7 +353,6 @@ export default {
     app.use<Vue3TouchEventsOptions>(Vue3TouchEvents, {
       disableClick: false
     })
-    initComponent(app)
     const bProgress = vitepressBprogress(ctx)
 
     // Custom configuration (optional)

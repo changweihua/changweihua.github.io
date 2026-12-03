@@ -8,7 +8,6 @@ import MdH1 from 'vitepress-plugin-md-h1'
 import { RssPlugin } from 'vitepress-plugin-rss'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import llmstxtPlugin from 'vitepress-plugin-llmstxt'
-import markmapPlugin from '@vitepress-plugin/markmap'
 
 // 你的站点子配置
 import { docsConfig } from './src/docs.ts'
@@ -151,8 +150,7 @@ export default withMermaid({
         }
       }),
       RssPlugin(RSS),
-      llmstxtPlugin(),
-      markmapPlugin()
+      llmstxtPlugin()
     ],
 
     // 以下是从 vite.config.ts 迁移回来的构建配置
@@ -196,10 +194,7 @@ export default withMermaid({
               // =============================================
               {
                 name: 'vendor-markmap',
-                test: (id) =>
-                  id.includes('/node_modules/markmap-') ||
-                  id.includes('/node_modules/vitepress-markmap-') ||
-                  id.includes('/node_modules/@vitepress-plugin/markmap')
+                test: (id) => id.includes('/node_modules/@markmap/')
               },
 
               // =============================================
