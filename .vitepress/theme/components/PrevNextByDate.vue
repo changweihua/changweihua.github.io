@@ -98,7 +98,7 @@ const nextPost = computed<Post | null>(() => {
 }
 
 .pager-link:hover {
-  background-color: var(--vp-c-bg-mute);
+  background-color: var(--vp-c-bg-alt);
 }
 
 .desc {

@@ -57,7 +57,7 @@
     position: absolute;
     top: 0;
     right: 0;
-    background: rgba(0, 150, 255, 0.1);
+    background: var(--vp-c-brand-soft);
     color: var(--vp-c-text-1);
     padding: 2px 6px;
     font-size: 11px;

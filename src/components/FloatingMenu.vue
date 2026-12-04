@@ -55,8 +55,8 @@
     display: block;
     width: 64px;
     line-height: 64px;
-    background-color: #cd0000;
-    color: #fff;
+  background-color: var(--vp-c-red-1);
+  color: var(--vp-c-bg);
     border-radius: 50%;
     margin: auto;
     position: relative;
@@ -72,8 +72,8 @@
     position: absolute;
     width: 48px;
     height: 48px;
-    background-color: #cd0000;
-    border-radius: 50%;
+  background-color: var(--vp-c-red-1);
+  border-radius: 50%;
     transition: transform 0.5s;
     top: 8px;
     left: 0;

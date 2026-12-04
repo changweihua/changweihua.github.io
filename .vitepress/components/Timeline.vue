@@ -84,11 +84,11 @@ const timeAxis = [
   }
   &:first-child {
     &:before {
-      background: linear-gradient(180deg, #4eccfe 0%, #3f90fd 100%);
+      background: linear-gradient(180deg, var(--vp-c-brand-3), var(--vp-c-brand-1));
     }
   }
   &:last-child > .detail {
-    background: #ffeaea;
+    background: var(--vp-c-danger-soft);
   }
 }
 </style>

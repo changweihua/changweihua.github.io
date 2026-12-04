@@ -11,7 +11,7 @@
       :width="svgSize"
       :height="svgSize"
       viewBox="0 0 250 250"
-      style="fill:#151513; color:#fff; position: fixed; top: 0; border: 0; right: 0; z-index: 1000;"
+      style="fill:var(--vp-c-bg); color:var(--vp-c-text-1); position: fixed; top: 0; border: 0; right: 0; z-index: 1000;"
       aria-hidden="true"
     >
       <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z" />

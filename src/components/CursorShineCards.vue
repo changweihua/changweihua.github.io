@@ -118,7 +118,7 @@ defineProps({
   },
   color: {
     type: String,
-    default: 'rgba(0,193,106, 1)',
+    default: 'var(--vp-c-green-1)',
   },
 })
 
@@ -198,7 +198,7 @@ onUnmounted(() => {
 
 <style>
 :root {
-  --fl-color: rgba(239, 68, 68, 1);
+  --fl-color: var(--vp-c-red-1);
   --card-bg-color: var(--vp-c-bg-soft);
 }
 </style>
@@ -313,8 +313,8 @@ onUnmounted(() => {
     position: absolute;
     top: 0;
     right: 0;
-    background: rgba(0, 150, 255, 0.1);
-    color: #0969da;
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
     padding: 2px 6px;
     font-size: 11px;
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -328,7 +328,7 @@ onUnmounted(() => {
   }
 
   i {
-    color: rgb(240, 240, 240);
+    color: var(--vp-c-text-3);
   }
 
   .card-info {

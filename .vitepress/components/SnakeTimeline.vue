@@ -768,7 +768,7 @@ canvas {
   flex-direction: column;
   gap: 4px;
   font-size: 12px;
-  color: #666;
+  color: var(--vp-c-text-2);
 }
 
 .config-panel input[type='range'] {

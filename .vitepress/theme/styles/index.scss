@@ -57,13 +57,13 @@
 
 ::-webkit-scrollbar-thumb {
   display: none;
-  background: #e2e6f1;
+  background: var(--vp-c-divider);
 }
 
 /* 滚动条里面的小方块，能向上向下移动 */
 *:hover::-webkit-scrollbar-thumb {
   display: flex;
-  background: #e2e6f1;
+  background: var(--vp-c-divider);
 }
 
 /* 关键重置 */
@@ -110,41 +110,16 @@ body::after {
   z-index: -1;
 }
 
-/* 一级路由高亮 */
+/* 一级路由高亮：跟随当前配色，不再写死 Vue 绿 */
 .active-parent {
-  color: #42b983;
-  /* 主题色 */
+  color: var(--vp-c-brand-1);
   font-weight: bold;
-  border-bottom: 2px solid #42b983;
+  border-bottom: 2px solid var(--vp-c-brand-1);
 }
 
 /* 精确匹配的二级路由（可选） */
 .active-exact {
   opacity: 0.8;
-}
-
-:root {
-  // --base-blue: oklch(var(--base-blue-l) var(--base-blue-c) var(--base-blue-h));
-  --base-blue: oklch(0.836 0.112 252.0);
-  --base-blue-text-contrast: oklch(calc(var(--base-blue-l) > 50% ? 10% : 90%) 0 0);
-  /* 文本颜色根据背景明度动态调整 */
-  --base-blue-hover: oklch(calc(var(--base-blue-l) + 5%) var(--base-blue-c) var(--base-blue-h));
-  /* 悬停效果 */
-  --base-blue-desaturated: oklch(var(--base-blue-l) calc(var(--base-blue-c) * 0.5) var(--base-blue-h));
-  /* 去饱和度 */
-}
-
-/* 在深色模式下，只需降低 L 值即可生成深色变体，色相和色度保持一致 */
-body.dark-mode {
-  --brand-primary-darker: oklch(calc(var(--brand-primary-l) - 20%) var(--brand-primary-c) var(--brand-primary-h));
-  color: var(--brand-primary-darker);
-  background-color: oklch(10% 0.05 280);
-  /* 匹配的深色背景 */
-}
-
-/* 动态生成更亮的变体 */
-.button-light {
-  background-color: oklch(calc(var(--brand-primary-l) + 15%) var(--brand-primary-c) var(--brand-primary-h));
 }
 
 // h1 {

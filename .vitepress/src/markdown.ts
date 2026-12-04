@@ -5,7 +5,6 @@ import { npmCommandsMarkdownPlugin } from 'vitepress-plugin-npm-commands'
 import { wordless, chineseAndJapanese, Options } from 'markdown-it-wordless'
 import MarkdownItCollapsible from 'markdown-it-collapsible'
 import { groupIconMdPlugin } from 'vitepress-plugin-group-icons'
-import MarkdownItGitHubAlerts from 'markdown-it-github-alerts'
 import markdownItTableExt from 'markdown-it-multimd-table-ext'
 import { containerPreview, componentPreview } from '@vitepress-demo-preview/plugin'
 import { vitepressDemoPlugin } from 'vitepress-better-demo-plugin'
@@ -47,7 +46,8 @@ const markdown: MarkdownOptions | undefined = {
     lazyLoad: true
   },
   math: false,
-  theme: { light: 'catppuccin-latte', dark: 'catppuccin-mocha' },
+  // 与主题 CSS 的 Catppuccin Frappé / Latte 保持一致
+  theme: { light: 'catppuccin-latte', dark: 'catppuccin-frappe' },
   languageLabel: {
     vue: 'Vue SFC'
   },
@@ -61,6 +61,8 @@ const markdown: MarkdownOptions | undefined = {
     infoLabel: '信息',
     detailsLabel: '详细信息'
   },
+  // VitePress 2 原生 GitHub Alerts（> [!NOTE]），无需 markdown-it-github-alerts
+  gfmAlerts: true,
   toc: { level: [1, 6] },
   defaultHighlightLang: 'txt',
   // async shikiSetup(highlighter) {
@@ -114,7 +116,6 @@ const markdown: MarkdownOptions | undefined = {
     md.use(timeline)
     md.use(groupIconMdPlugin)
     md.use(MarkdownItCollapsible)
-    md.use(MarkdownItGitHubAlerts, { markers: '*' })
     md.use(markdownItTableExt, {
       multiline: true,
       rowspan: false,

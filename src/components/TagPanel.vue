@@ -27,7 +27,7 @@
 .box-container {
   min-height: 50vh;
   padding: 30px;
-  background-color: var(--vp-bg);
+  background-color: var(--vp-c-bg);
 
   display: flex;
   flex-wrap: wrap;

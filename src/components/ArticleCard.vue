@@ -215,7 +215,7 @@ onUnmounted(() => {
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(circle, var(--vp-c-brand-2) 0%, var(--vp-c-brand-soft) 70%);
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 25px color-mix(in srgb, var(--vp-c-brand-3) 40%, transparent);
   transform: translate3d(-50%, -50%, 0) scale(0);
   opacity: 0.4;
   transition:
@@ -227,7 +227,7 @@ onUnmounted(() => {
   width: 30px;
   height: 30px;
   background: radial-gradient(circle, var(--vp-c-brand-2) 0%, var(--vp-c-brand-soft) 70%);
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--vp-c-brand-3) 30%, transparent);
   transition:
     transform 500ms ease-out,
     opacity 500ms ease-out;
@@ -325,7 +325,7 @@ onUnmounted(() => {
     font-size: 20px;
     font-weight: 600;
     text-decoration: none;
-    color: #ad7d52;
+    color: var(--vp-c-brand-1);
   }
 
   .card:hover .card__img--hover {

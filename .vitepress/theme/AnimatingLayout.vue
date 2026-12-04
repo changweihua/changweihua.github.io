@@ -266,9 +266,9 @@
     z-index: 10;
     background-color: var(--vp-c-brand-1);
     box-shadow:
-      0px 0px 8px 0px #fdfca9 inset,
-      0px 0px 24px 0px #ffeb3b,
-      0px 0px 8px 0px #ffffff42;
+      0 0 8px 0 var(--vp-c-brand-2) inset,
+      0 0 24px 0 var(--vp-c-brand-1),
+      0 0 8px 0 color-mix(in srgb, var(--vp-c-brand-3) 60%, transparent);
   }
 
   @property --scroll-position {
@@ -327,13 +327,13 @@
     width: 2em;
     height: 2em;
     font-size: 2em;
-    color: var(--vp-c-brand-3, #fff);
+    color: var(--vp-c-brand-3);
     justify-content: center;
     align-items: center;
     margin-left: -1em;
     margin-top: -2em;
     font-weight: bold;
-    text-shadow: 4px 4px 0 var(--vp-c-brand-1, rgba(255, 0, 0));
+    text-shadow: 4px 4px 0 var(--vp-c-brand-1);
     transform: translate3d(var(--left), var(--top), 0);
   }
   .custom-num::before {

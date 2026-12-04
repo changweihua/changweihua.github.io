@@ -1,48 +1,85 @@
 /**
  * 彩虹主题动画（VitePress 2）
- * 只驱动 v2 的 brand-1/2/3/soft，不再定义 v1 的 brand-light/dark 色阶。
+ * --------------------------------------------------------------------------
+ * 色阶统一从 Catppuccin 的 accent 派生，浅色用 Latte、深色用 Frappé，
+ * 不再写死另一套霓虹色。只有 html.rainbow 时才启用动画。
  */
-@keyframes rainbow {
-  0% {
-    --vp-c-brand-1: #00a98e;
-    --vp-c-brand-2: #4ad1b4;
-    --vp-c-brand-3: #78fadc;
-    --vp-c-brand-soft: rgba(0, 169, 142, 0.14);
-  }
 
-  25% {
-    --vp-c-brand-1: #00a6e2;
-    --vp-c-brand-2: #56cdff;
-    --vp-c-brand-3: #87f6ff;
-    --vp-c-brand-soft: rgba(0, 166, 226, 0.14);
-  }
+@property --vp-c-brand-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7287fd;
+}
 
-  50% {
-    --vp-c-brand-1: #c76dd1;
-    --vp-c-brand-2: #f194fa;
-    --vp-c-brand-3: #ffbcff;
-    --vp-c-brand-soft: rgba(199, 109, 209, 0.14);
-  }
+@property --vp-c-brand-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(89, 114, 253);
+}
 
-  75% {
-    --vp-c-brand-1: #e95ca2;
-    --vp-c-brand-2: #ff84ca;
-    --vp-c-brand-3: #ffadf2;
-    --vp-c-brand-soft: rgba(233, 92, 162, 0.14);
-  }
+@property --vp-c-brand-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7287fd;
+}
 
-  100% {
-    --vp-c-brand-1: #00a98e;
-    --vp-c-brand-2: #4ad1b4;
-    --vp-c-brand-3: #78fadc;
-    --vp-c-brand-soft: rgba(0, 169, 142, 0.14);
-  }
+@property --vp-c-brand-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(89, 114, 253, 0.14);
 }
 
 :root {
+  --site-rainbow-1: var(--ctp-latte-teal);
+  --site-rainbow-2: var(--ctp-latte-sapphire);
+  --site-rainbow-3: var(--ctp-latte-mauve);
+  --site-rainbow-4: var(--ctp-latte-pink);
+}
+
+.dark {
+  --site-rainbow-1: var(--ctp-frappe-teal);
+  --site-rainbow-2: var(--ctp-frappe-blue);
+  --site-rainbow-3: var(--ctp-frappe-mauve);
+  --site-rainbow-4: var(--ctp-frappe-pink);
+}
+
+@keyframes rainbow {
+  0%,
+  100% {
+    --vp-c-brand-1: var(--site-rainbow-1);
+    --vp-c-brand-2: color-mix(in srgb, var(--site-rainbow-1) 70%, white);
+    --vp-c-brand-3: color-mix(in srgb, var(--site-rainbow-1) 45%, white);
+    --vp-c-brand-soft: color-mix(in srgb, var(--site-rainbow-1) 14%, transparent);
+  }
+
+  25% {
+    --vp-c-brand-1: var(--site-rainbow-2);
+    --vp-c-brand-2: color-mix(in srgb, var(--site-rainbow-2) 70%, white);
+    --vp-c-brand-3: color-mix(in srgb, var(--site-rainbow-2) 45%, white);
+    --vp-c-brand-soft: color-mix(in srgb, var(--site-rainbow-2) 14%, transparent);
+  }
+
+  50% {
+    --vp-c-brand-1: var(--site-rainbow-3);
+    --vp-c-brand-2: color-mix(in srgb, var(--site-rainbow-3) 70%, white);
+    --vp-c-brand-3: color-mix(in srgb, var(--site-rainbow-3) 45%, white);
+    --vp-c-brand-soft: color-mix(in srgb, var(--site-rainbow-3) 14%, transparent);
+  }
+
+  75% {
+    --vp-c-brand-1: var(--site-rainbow-4);
+    --vp-c-brand-2: color-mix(in srgb, var(--site-rainbow-4) 70%, white);
+    --vp-c-brand-3: color-mix(in srgb, var(--site-rainbow-4) 45%, white);
+    --vp-c-brand-soft: color-mix(in srgb, var(--site-rainbow-4) 14%, transparent);
+  }
+}
+
+html.rainbow {
   animation: rainbow 40s linear infinite;
 }
 
-html:not(.rainbow) {
-  animation: none !important;
+@media (prefers-reduced-motion: reduce) {
+  html.rainbow {
+    animation: none;
+  }
 }

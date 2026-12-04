@@ -21,7 +21,7 @@
   height: 38px;
   background-color: var(--vp-c-brand-2, #e9e4f5);
   opacity: 0.65;
-  color: var(--vp-c-text);
+  color: var(--vp-c-text-1);
   border-radius: 20px;
   margin: 20px auto;
   gap: 10px;

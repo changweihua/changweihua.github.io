@@ -46,6 +46,10 @@ import 'virtual:uno.css'
 import 'virtual:group-icons.css'
 import 'animate.css'
 
+// 先把 Catppuccin 作为底层色板加载，本站的 token 覆盖放在它之后，
+// 避免第三方主题反过来覆盖本站的语义变量。
+import '@catppuccin/vitepress/theme/frappe/lavender.css'
+
 import './styles/vitepress-variables.scss'
 
 import './styles/maple-mono.scss'
@@ -72,15 +76,10 @@ import 'vitepress-plugin-codeblocks-fold/style/index.css' // import style
 import '../web-components/index.ts'
 import '@vitepress-demo-preview/component/dist/style.css'
 
-import '@catppuccin/vitepress/theme/frappe/lavender.css'
-
 import '@belikellwyd/vitepress-back-to-top-button/style.css'
 import 'vitepress-markdown-timeline/dist/theme/index.css'
 
 import '@vitepress-code-preview/container/dist/style.css'
-import 'markdown-it-github-alerts/styles/github-colors-light.css'
-import 'markdown-it-github-alerts/styles/github-colors-dark-media.css'
-import 'markdown-it-github-alerts/styles/github-base.css'
 // Import CSS styles (both imports work)
 import 'vitepress-plugin-bprogress/style.css'
 

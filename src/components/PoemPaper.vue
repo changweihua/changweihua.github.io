@@ -71,7 +71,7 @@ const textLines = poem
 
   .pinyin {
     font-size: 14px;
-    color: gray;
+    color: var(--vp-c-text-2);
   }
 
   .character {

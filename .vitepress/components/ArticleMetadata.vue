@@ -76,7 +76,9 @@ onMounted(() => {
   --r: clamp(3, (var(--num) - 99) * 999 + 29, 250);
   --g: clamp(6, (var(--num) - 100) * -999 + 67, 125);
   --b: clamp(12, (var(--num) - 100) * -999 + 54, 250);
-  color: rgb(var(--r) var(--g) var(--b));
+  /* 时长映射的原始色偏亮，直接用在页面背景上对比度不足。
+     混入当前主题的主文字色：深色模式提亮、浅色模式压暗，保证两种主题下都可读。 */
+  color: color-mix(in oklab, rgb(var(--r) var(--g) var(--b)) 55%, var(--vp-c-text-1));
 }
 </style>
 
@@ -91,7 +93,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     border-radius: 10px;
-    background-color: antiquewhite;
+    background-color: var(--vp-c-brand-soft);
     gap: 6px;
     padding: 2px 8px;
   }
@@ -100,7 +102,7 @@ onMounted(() => {
     width: 1000px;
     display: flex;
     height: 20px;
-    background-color: #f5f5f5;
+    background-color: var(--vp-c-bg-soft);
   }
 
   .bar::before {
@@ -110,26 +112,18 @@ onMounted(() => {
     justify-content: end;
     width: calc(var(--percent) * 1%);
     font-size: 12px;
-    color: #fff;
-    background: #2486ff;
+    color: var(--vp-c-bg);
     white-space: nowrap;
 
-    background-image: linear-gradient(green, green),
-      linear-gradient(#2486ff, #2486ff),
-      linear-gradient(orange, orange),
-      linear-gradient(red, red);
+    /* 进度色阶跟随 Catppuccin 明暗主题 */
+    background-image: linear-gradient(var(--vp-c-green-1), var(--vp-c-green-1)),
+      linear-gradient(var(--vp-c-indigo-1), var(--vp-c-indigo-1)),
+      linear-gradient(var(--vp-c-yellow-1), var(--vp-c-yellow-1)),
+      linear-gradient(var(--vp-c-red-1), var(--vp-c-red-1));
     background-size: calc((var(--percent) - 90) * 100%) 100%,
       calc((var(--percent) - 60) * 100%) 100%,
       calc((var(--percent) - 30) * 100%) 100%,
       100% 100%;
-  }
-}
-
-html[data-theme="dark"] {
-  .meta-container {
-    .meta-tag {
-      background-color: rgb(183, 142, 230);
-    }
   }
 }
 </style>

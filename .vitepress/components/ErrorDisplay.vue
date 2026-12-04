@@ -44,8 +44,8 @@ const reset = () => {
 .error-container {
   max-width: 400px;
   padding: 30px;
-  background: #fff5f5;
-  border: 2px solid #fed7d7;
+  background: var(--vp-c-danger-soft);
+  border: 2px solid color-mix(in srgb, var(--vp-c-red-1) 40%, transparent);
   border-radius: 8px;
 }
 

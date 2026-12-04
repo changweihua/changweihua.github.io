@@ -84,9 +84,10 @@ defineProps({
   transition: color 0.5s, background-color 0.5s;
 }
 
-/* 卡片鼠标悬停 */
+/* 卡片鼠标悬停：用随主题提升的环境色，避免 Catppuccin 深色模式下
+   --vp-c-white 变成浅色文字色而出现突兀的浅蓝块 */
 .linkcard:hover {
-  background-color: var(--vp-c-white);
+  background-color: var(--vp-c-bg-elv);
 }
 
 /* 链接样式 */

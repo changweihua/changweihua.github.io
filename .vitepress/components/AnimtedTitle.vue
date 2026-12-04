@@ -92,7 +92,7 @@ onMounted(() => {
 }
 .text-slogon::before {
   content: attr(tooltip);
-  color: #000;
+  color: var(--vp-c-text-1);
   font-weight: bolder;
   position: absolute;
   left: 0;

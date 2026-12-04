@@ -1,33 +1,27 @@
 /**
- * Colors
- * -------------------------------------------------------------------------- */
+ * 全局语义令牌
+ * --------------------------------------------------------------------------
+ * 底层色板由 @catppuccin/vitepress/theme/frappe/lavender.css 提供
+ * （Latte = 浅色，Frappé = 深色）。这里只覆盖本站自己的语义变量，
+ * 不再重复定义 brand 色阶，避免两套色板互相覆盖。
+ */
 
 :root {
   --vp-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
   --vp-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
   --vp-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.08);
   --vp-transition-duration: 0.3s;
-  --vp-c-brand-1: oklch(0.835 0.176 91.0);
-  --vp-c-brand-2: oklch(0.920 0.122 91.0);
-  --vp-c-brand-3: oklch(0.960 0.074 91.0);
-  --vp-c-brand-soft: rgb(253, 246, 236);
-  // --color-primary: hsl(191, 50%, 90%);
-  // --color-secondary: hsl(191, 50%, 10%);
-  // --color-tertiary: hsl(251, 80%, 20%);
-  // --color-accent: hsl(131, 80%, 20%);
   --view-transition-old-zindex: 9999;
   --view-transition-new-zindex: 1;
 }
 
-:root[class="dark"] {
-  // --color-primary: hsl(191, 50%, 10%);
-  // --color-secondary: hsl(191, 50%, 90%);
-  // --color-tertiary: hsl(251, 80%, 80%);
-  // --color-accent: hsl(131, 80%, 80%);
+/* 用 :root.dark 而不是 :root[class="dark"]：html 还会被追加 rainbow 等类 */
+:root.dark {
   --view-transition-old-zindex: 1;
   --view-transition-new-zindex: 9999;
 }
 
+/* 装饰性渐变色，与品牌色分开，不参与主题切换 */
 :root {
   --color-1: oklch(0.82 0.08 285);
   --color-2: oklch(0.85 0.08 300);
@@ -40,8 +34,8 @@
 }
 
 /**
-   * Component: Button
-   * -------------------------------------------------------------------------- */
+ * Component: Button
+ * -------------------------------------------------------------------------- */
 
 :root {
   --vp-button-brand-border: var(--vp-c-brand-2);
@@ -56,8 +50,8 @@
 }
 
 /**
-   * Component: Custom Block
-   * -------------------------------------------------------------------------- */
+ * Component: Custom Block
+ * -------------------------------------------------------------------------- */
 
 :root {
   --vp-custom-block-tip-border: var(--vp-c-brand-1);
@@ -72,8 +66,8 @@
 }
 
 /**
-     * Component: Algolia
-     * -------------------------------------------------------------------------- */
+ * Component: Algolia
+ * -------------------------------------------------------------------------- */
 
 .DocSearch {
   --docsearch-primary-color: var(--vp-c-brand-1) !important;
@@ -81,136 +75,4 @@
 
 .vp-code-group .tabs label {
   background-color: transparent;
-}
-
-table {
-  width: 100% !important;
-  display: table;
-}
-
-.custom-block.tip .custom-block-title {
-  color: var(--vp-c-brand-1);
-}
-
-.VPHero .image-bg {
-  z-index: 1;
-  opacity: 0.8;
-  transition: opacity 1s ease;
-}
-
-.VPHero .image-container:hover .image-bg {
-  opacity: 0.2;
-}
-
-/**
- * VitePress: Custom fix
- * -------------------------------------------------------------------------- */
-
-/*
-  Use lighter colors for links in dark mode for a11y.
-  Also specify some classes twice to have higher specificity
-  over scoped class data attribute.
-*/
-.dark .vp-doc a,
-.dark .vp-doc a > code,
-.dark .VPNavBarMenuLink.VPNavBarMenuLink:hover,
-.dark .VPNavBarMenuLink.VPNavBarMenuLink.active,
-.dark .link.link:hover,
-.dark .link.link.active,
-.dark .edit-link-button.edit-link-button,
-.dark .pager-link .title {
-  color: var(--vp-c-brand-3);
-}
-
-.dark .vp-doc a:hover,
-.dark .vp-doc a > code:hover {
-  color: color-mix(in srgb, var(--vp-c-brand-3) 75%, white);
-  opacity: 1;
-}
-
-/* Transition by color instead of opacity */
-.dark .vp-doc .custom-block a {
-  transition: color 0.25s;
-}
-
-/* VitePress Search */
-.VPLocalSearchBox .result {
-  --vp-c-bg-search-result: var(--vp-c-bg);
-  background: var(--vp-c-bg-search-result) !important;
-  padding: 4px !important;
-  border: 1px solid var(--vp-c-divider) !important;
-}
-
-.VPLocalSearchBox .result.selected {
-  --vp-c-bg-search-result: var(--vp-c-bg-soft) !important;
-}
-
-.VPLocalSearchBox .result .excerpt-gradient-top {
-  background: linear-gradient(
-    var(--vp-c-bg-search-result),
-    transparent
-  ) !important;
-}
-
-.VPLocalSearchBox .result .excerpt-gradient-bottom {
-  background: linear-gradient(
-    transparent,
-    var(--vp-c-bg-search-result)
-  ) !important;
-}
-
-.VPLocalSearchBox .title-icon {
-  display: none;
-}
-
-.VPLocalSearchBox .excerpt-wrapper {
-  margin-top: 4px;
-}
-
-/* 自定义滚动条样式 */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--vp-c-divider);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--vp-c-text-3);
-}
-
-/* 深色模式下的滚动条 */
-.dark ::-webkit-scrollbar-thumb {
-  background: var(--vp-c-divider);
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: var(--vp-c-text-3);
-}
-
-/* 针对代码块的滚动条 */
-.vp-doc div[class*="language-"] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--vp-c-divider) transparent;
-}
-
-.vp-doc div[class*="language-"]::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.vp-doc div[class*="language-"]::-webkit-scrollbar-thumb {
-  background: var(--vp-c-divider);
-  border-radius: 2px;
-}
-
-.vp-doc div[class*="language-"]::-webkit-scrollbar-thumb:hover {
-  background: var(--vp-c-text-3);
 }

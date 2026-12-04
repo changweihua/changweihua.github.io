@@ -64,7 +64,7 @@ export const SuperellipseAvatar = defineComponent({
     },
     backgroundColor: {
       type: String,
-      default: "#e0e0e0",
+      default: "var(--vp-c-bg-soft)",
     },
   },
   setup(props: SuperellipseAvatarProps) {
@@ -96,7 +96,7 @@ export const SuperellipseAvatar = defineComponent({
 
       return (
         <svg
-          fill="red"
+          fill="var(--vp-c-brand-1)"
           class="VPImage logo"
           width={size}
           height={size}

@@ -138,7 +138,7 @@
     }
   }
   .read-text-icon:hover {
-    color: #2396ef;
+    color: var(--vp-c-brand-1);
   }
   .cursor-pointer {
     cursor: pointer;

@@ -128,7 +128,7 @@
     font-size: 20px;
     font-weight: 600;
     text-decoration: none;
-    color: #ad7d52;
+    color: var(--vp-c-brand-1);
   }
 
   .card:hover .card__img--hover {

@@ -114,10 +114,10 @@ export default {
   font-weight: 600;
 }
 .theme-code-group__nav-tab-active {
-  border-bottom: #42b983 1px solid;
+  border-bottom: var(--vp-c-brand-1) 1px solid;
 }
 .pre-blank {
-  color: #42b983;
+  color: var(--vp-c-brand-1);
   margin: 0;
 }
 </style>

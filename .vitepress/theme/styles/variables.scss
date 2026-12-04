@@ -49,28 +49,5 @@ $app-font-weight: 400;
 $app-font-size-adjust: 0.5;
 $app-font-size: 16px;
 
-// variables.scss
-// 颜色系统
-$colors: (
-  primary: #3eaf7c,
-  secondary: #6c757d,
-  success: #28a745,
-  // ...
-);
-
-// 间距系统
-$spacers: (
-  sm: 8px,
-  md: 16px,
-  lg: 24px,
-  // ...
-);
-
-// 获取变量函数
-@function color($key) {
-  @return map-get($colors, $key);
-}
-
-@function spacing($key) {
-  @return map-get($spacers, $key);
-}
+// 颜色统一由 CSS 自定义属性管理（Catppuccin + vitepress-variables.scss），
+// 这里不再维护第二套硬编码 Sass 色板。

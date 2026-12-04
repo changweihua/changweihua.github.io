@@ -39,7 +39,7 @@ html[lang="foo"] button.copied::before {
 
 /* 代码组 */
 .vp-code-group {
-  color: var(--vp-c-black-soft);
+  color: var(--vp-c-text-1);
   border-radius: 8px;
   box-shadow: 0 1px 10px 0 rgb(0 0 0 / 40%);
 }

@@ -7,21 +7,21 @@
 .dark .mermaid .node circle,
 .dark .mermaid .node ellipse,
 .dark .mermaid .node polygon {
-  fill: #242424 !important;
-  stroke: #3eaf7c !important;
+  fill: var(--vp-c-bg-elv) !important;
+  stroke: var(--vp-c-brand-1) !important;
 }
 
 .dark .mermaid .node text {
-  fill: #e4e6eb !important;
+  fill: var(--vp-c-text-1) !important;
 }
 
 .dark .mermaid .edgePath .path {
-  stroke: #4abf8a !important;
+  stroke: var(--vp-c-brand-2) !important;
 }
 
 .dark .mermaid .edgeLabel {
-  background-color: #242424 !important;
-  color: #b0b3b8 !important;
+  background-color: var(--vp-c-bg-elv) !important;
+  color: var(--vp-c-text-2) !important;
 }
 
 /* 确保Mermaid图表在主题切换时平滑过渡 */
