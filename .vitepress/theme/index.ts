@@ -64,6 +64,8 @@ import './styles/animations3.css'
 import './styles/index.scss'
 import './styles/rainbow.scss'
 import './styles/vitepress.ext.scss'
+// 超宽屏适配放在最后：需要压过官方 scoped 样式与 ext.scss 的覆盖。
+import './styles/ultrawide.scss'
 
 import './styles/vitepress.print.css'
 

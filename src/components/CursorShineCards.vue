@@ -314,7 +314,7 @@ onUnmounted(() => {
     top: 0;
     right: 0;
     background: var(--vp-c-brand-soft);
-    color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-text);
     padding: 2px 6px;
     font-size: 11px;
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;

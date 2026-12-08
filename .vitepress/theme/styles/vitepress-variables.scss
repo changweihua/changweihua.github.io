@@ -11,14 +11,30 @@
   --vp-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
   --vp-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.08);
   --vp-transition-duration: 0.3s;
-  --view-transition-old-zindex: 9999;
-  --view-transition-new-zindex: 1;
+  /* 品牌色用于「文字」时的安全色：跟随彩虹动画，但混入正文色保证浅色主题下
+     任意彩虹相位都达到 WCAG AA（品牌色 30% + 正文色 70%）。 */
+  --vp-c-brand-text: color-mix(in oklab, var(--vp-c-brand-1) 15%, var(--vp-c-text-1));
+  /* 流光按钮的底色是固定浅色渐变（--color-8/3/1，oklch 0.82–0.88），
+     文字必须在两种主题下都压暗。
+     浅色主题实测：latte-text #4c4f69 在三个色标上最低 4.49（差 0.01 不达标），
+     改用固定的深墨 #2b2d3d 后最低 7.64。
+     深色主题沿用 --vp-c-bg（#303446），压在亮渐变上为 7.7–8.4。 */
+  --vp-button-shine-text: #2b2d3d;
+  /* MathJax 错误标记原本是纯红，深色底上对比度不足；改用主题色板的 red。 */
+  --vp-math-error-color: var(--ctp-latte-red);
+  /* 代码块底色跟随 Shiki 主题的设计底色。
+     VitePress 默认 --vp-code-block-bg = --vp-c-bg-alt（Catppuccin mantle #e6e9ef），
+     而 Shiki 的 catppuccin-latte 是按 base #eff1f5 调的 token 色。
+     两者不一致会让语法色在非设计底色上渲染，色差可见且对比度偏离设计值。
+     Shiki 把 --shiki-*--bg 写在 <pre> 上，:root 读不到，所以直接用同值的
+     Catppuccin base（--ctp-latte-base == --shiki-light-bg）。 */
+  --vp-code-block-bg: var(--ctp-latte-base);
 }
 
-/* 用 :root.dark 而不是 :root[class="dark"]：html 还会被追加 rainbow 等类 */
 :root.dark {
-  --view-transition-old-zindex: 1;
-  --view-transition-new-zindex: 9999;
+  --vp-button-shine-text: var(--vp-c-bg);
+  --vp-math-error-color: var(--ctp-frappe-red);
+  --vp-code-block-bg: var(--ctp-frappe-base);
 }
 
 /* 装饰性渐变色，与品牌色分开，不参与主题切换 */
@@ -35,18 +51,41 @@
 
 /**
  * Component: Button
- * -------------------------------------------------------------------------- */
+ * --------------------------------------------------------------------------
+ * Catppuccin 主题在 `.dark` 下用 `!important` 覆盖了 --vp-button-brand-text /
+ * -hover-text / -active-text，其中 --vp-button-brand-active-text 指向
+ * `--ctp-mocha-crust` —— 该色板在本项目从未定义，导致该变量解析失败（空值），
+ * 按下态文字色直接回落到继承色。本站必须用同样的 `!important` 夺回控制权。
+ *
+ * 底色不能跟 --vp-c-brand-1 走：brand 是彩虹动态色，色相跨度从亮青到深紫，
+ * 实测浅色主题下无论用近白还是深墨文字，最差相位都掉到 1.43–4.5，无法稳定
+ * 达到 AA 的 4.5（上游 vuejs/vitepress#5600 是同一个根因）。
+ * 改为底色固定在两套色板的深色系、字固定浅色，对比度与色相无关：
+ *   浅色主题 底色 = 墨色系（--ctp-latte-text 系）→ 文字用 base 浅色
+ *   深色主题 底色 = 墨色系（--ctp-frappe-crust）→ 文字用 base 浅色
+ */
 
 :root {
-  --vp-button-brand-border: var(--vp-c-brand-2);
-  --vp-button-brand-text: var(--vp-c-white);
-  --vp-button-brand-bg: var(--vp-c-brand-1);
-  --vp-button-brand-hover-border: var(--vp-c-brand-2);
-  --vp-button-brand-hover-text: var(--vp-c-white);
-  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
-  --vp-button-brand-active-border: var(--vp-c-brand-2);
-  --vp-button-brand-active-text: var(--vp-c-white);
-  --vp-button-brand-active-bg: var(--vp-button-brand-bg);
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-bg: var(--ctp-latte-text);
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-bg: color-mix(in srgb, var(--ctp-latte-text) 85%, black);
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-bg: color-mix(in srgb, var(--ctp-latte-text) 70%, black);
+  --vp-button-brand-text: var(--ctp-latte-base) !important;
+  --vp-button-brand-hover-text: var(--ctp-latte-base) !important;
+  --vp-button-brand-active-text: var(--ctp-latte-base) !important;
+}
+
+:root.dark {
+  --vp-button-brand-bg: var(--ctp-frappe-crust);
+  --vp-button-brand-hover-bg: color-mix(in srgb, var(--ctp-frappe-crust) 88%, black);
+  --vp-button-brand-active-bg: color-mix(in srgb, var(--ctp-frappe-crust) 75%, black);
+  /* 必须是 frappe-text（#c6d0f5），不是 frappe-base（#303446）——
+     后者与 crust 底色几乎同色，实测只有 1.22:1 */
+  --vp-button-brand-text: var(--ctp-frappe-text) !important;
+  --vp-button-brand-hover-text: var(--ctp-frappe-text) !important;
+  --vp-button-brand-active-text: var(--ctp-frappe-text) !important;
 }
 
 /**
@@ -55,13 +94,7 @@
 
 :root {
   --vp-custom-block-tip-border: var(--vp-c-brand-1);
-  --vp-custom-block-tip-text: color-mix(in srgb, var(--vp-c-brand-1) 75%, black);
-  --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
-}
-
-.dark {
-  --vp-custom-block-tip-border: var(--vp-c-brand-1);
-  --vp-custom-block-tip-text: color-mix(in srgb, var(--vp-c-brand-3) 75%, white);
+  --vp-custom-block-tip-text: var(--vp-c-brand-text);
   --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
 }
 

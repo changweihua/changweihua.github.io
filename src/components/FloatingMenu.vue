@@ -106,7 +106,7 @@
   }
 
   :checked + .target .share {
-    animation: jello 1s;
+    animation: vp-float-jello 1s;
   }
 
 }

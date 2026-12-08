@@ -241,18 +241,6 @@
   }
 }
 
-@keyframes gradient-ripple {
-  0% {
-    transform: translate3d(-50%, -50%, 0) scale(0);
-    opacity: 1;
-  }
-
-  100% {
-    transform: translate3d(-50%, -50%, 0) scale(3);
-    opacity: 0;
-  }
-}
-
 /* 光泽流动关键帧 */
 @keyframes glow-flow {
   0% {
@@ -310,6 +298,10 @@
   }
 }
 
+/* 通用平面旋转。
+   LoadingSpinner / MagicCard / PyramidLoader / SnakeTimeline 都用这个。
+   原来本文件有 rotate 与 rotateY 两份定义，加载序在后的 rotateY（3D 翻转）
+   覆盖了 rotate，对平面 spinner 是错的，已合并为这一份。 */
 @keyframes spin {
   0% {
     transform: rotate(0deg);
@@ -348,28 +340,6 @@
   }
 }
 
-@keyframes stampSlide {
-  0% {
-    transform: rotateX(90deg) rotateZ(-90deg) translateZ(-200px) translateY(130px);
-    transform: rotateX(90deg) rotateZ(-90deg) translateZ(-200px) translateY(130px);
-  }
-
-  100% {
-    transform: rotateX(90deg) rotateZ(-90deg) translateZ(-200px) translateY(-3870px);
-    transform: rotateX(90deg) rotateZ(-90deg) translateZ(-200px) translateY(-3870px);
-  }
-}
-
-@keyframes zeroFour {
-  0% {
-    content: '4';
-  }
-
-  100% {
-    content: '0';
-  }
-}
-
 @keyframes zeroFour {
   0% {
     content: '4';
@@ -407,46 +377,11 @@
   }
 }
 
-@keyframes roll {
-  0% {
-    transform: rotateZ(0deg);
-    transform: rotateZ(0deg);
-  }
-
-  85% {
-    transform: rotateZ(90deg);
-    transform: rotateZ(90deg);
-  }
-
-  87% {
-    transform: rotateZ(88deg);
-    transform: rotateZ(88deg);
-  }
-
-  90% {
-    transform: rotateZ(90deg);
-    transform: rotateZ(90deg);
-  }
-
-  100% {
-    transform: rotateZ(90deg);
-    transform: rotateZ(90deg);
-  }
-}
-
-@keyframes slide {
-  0% {
-    transform: translateX(0);
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-200px);
-    transform: translateX(-200px);
-  }
-}
-
-@keyframes slide {
+/* 加载加载条（loading）的横向滑动。
+   animations1.css 里也有一个 @keyframes slide（3D 世界前进），
+   后加载的同名定义会覆盖先加载的，所以这里必须用独立名字。
+   原来这里还重复写了两遍完全相同的定义，一并合并。 */
+@keyframes vp-loading-slide {
   0% {
     transform: translateX(0);
     transform: translateX(0);
@@ -468,25 +403,12 @@
   }
 }
 
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
+/* @keyframes gradient 的定义在 animations1.css 里已经有一份完全相同的，
+   这里再写一份只是让后加载的覆盖先加载的，属于冗余，删掉。 */
 
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes spin {
-  100% {
-    transform: rotateY(360deg);
-  }
-}
+/* @keyframes spin 的平面 rotate 版本在本文件第 313 行。
+   这里原本还有一份 rotateY（3D 翻转）版本，加载序在后会覆盖前者，
+   对 LoadingSpinner 这类平面 spinner 是错的，删掉。 */
 
 @keyframes blink {
   0%,
@@ -585,7 +507,7 @@
   }
 }
 
-@keyframes pulse {
+@keyframes pulse-scale {
   50% {
     transform: scale(1.5);
   }
@@ -620,19 +542,6 @@
 
   100% {
     transform: translateX(-50%) rotate(360deg) translateY(-180%);
-  }
-}
-
-/* 脉冲动画 */
-@keyframes spin-pulse-wave {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-
-  100% {
-    transform: scale(2);
-    opacity: 0;
   }
 }
 
@@ -726,13 +635,5 @@
   }
 }
 
-/* 通用旋转动画 */
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
+/* 通用旋转动画 —— 与本文件第 313 行的 @keyframes spin 完全重复，
+   后者会覆盖前者，删掉保留一份。 */

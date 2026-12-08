@@ -112,7 +112,7 @@ body::after {
 
 /* 一级路由高亮：跟随当前配色，不再写死 Vue 绿 */
 .active-parent {
-  color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-text);
   font-weight: bold;
   border-bottom: 2px solid var(--vp-c-brand-1);
 }

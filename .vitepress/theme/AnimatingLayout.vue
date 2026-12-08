@@ -11,22 +11,84 @@
   const { isDark } = useData()
   const slots = Object.keys(useSlots())
 
-  const enableTransitions = () =>
-    'startViewTransition' in document && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+  const enableReveal = () =>
+    inBrowser && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
 
-  // VitePress 2 推荐：通过 `toggle-appearance` 注入接管默认外观开关，
-  // 只负责写入过渡所需的 CSS 变量，动画本身交给伪元素 CSS。
-  provide('toggle-appearance', ({ clientX, clientY }: MouseEvent) => {
+  let pendingDark: boolean | null = null
+  let activeOverlay: HTMLDivElement | null = null
+  let finishActive: (() => void) | null = null
+
+  // 读取目标主题下的 --vp-c-bg；同步还原 class，不会产生额外绘制。
+  const readThemeBg = (dark: boolean) => {
+    const root = document.documentElement
+    const previous = root.classList.contains('dark')
+    root.classList.toggle('dark', dark)
+    const bg = getComputedStyle(root).getPropertyValue('--vp-c-bg').trim()
+    root.classList.toggle('dark', previous)
+    return bg
+  }
+
+  const cancelActiveReveal = () => {
+    finishActive?.()
+  }
+
+  const startReveal = (dark: boolean, x: number, y: number, radius: number) => {
+    const overlay = document.createElement('div')
+    overlay.className = 'theme-switch-overlay'
+    overlay.setAttribute('aria-hidden', 'true')
+    overlay.style.setProperty('--switch-x', `${x}%`)
+    overlay.style.setProperty('--switch-y', `${y}%`)
+    overlay.style.setProperty('--switch-r', `${radius}%`)
+    const bg = readThemeBg(dark)
+    if (bg) overlay.style.backgroundColor = bg
+
+    let finished = false
+    const finish = async () => {
+      if (finished) return
+      finished = true
+      if (pendingDark !== null) {
+        isDark.value = pendingDark
+        pendingDark = null
+        await nextTick()
+      }
+      overlay.remove()
+      if (activeOverlay === overlay) {
+        activeOverlay = null
+        finishActive = null
+      }
+    }
+
+    activeOverlay = overlay
+    finishActive = () => void finish()
+    document.body.appendChild(overlay)
+    overlay.addEventListener('animationend', finish, { once: true })
+    // animationend 在页面隐藏等场景可能不触发，按实际动画时长兜底收尾。
+    const duration = getComputedStyle(overlay).animationDuration
+    const durationMs = duration.endsWith('ms')
+      ? Number.parseFloat(duration)
+      : Number.parseFloat(duration) * 1000
+    window.setTimeout(finish, durationMs + 120)
+  }
+
+  // VitePress 2 的 toggle-appearance 注入：只负责计算圆形过渡参数。
+  // 这里不用 document.startViewTransition：它的伪元素树位于 top layer，
+  // 动画期间会吞掉顶部导航的点击；改成 pointer-events: none 的覆盖层后，
+  // 圆形扩散效果保留，导航与菜单仍可立即响应。
+  provide('toggle-appearance', (event: MouseEvent) => {
     if (!inBrowser) return
+    cancelActiveReveal()
 
-    if (!enableTransitions()) {
-      isDark.value = !isDark.value
+    const nextDark = !isDark.value
+    if (!enableReveal()) {
+      isDark.value = nextDark
       return
     }
 
+    const clientX = Number.isFinite(event?.clientX) ? event.clientX : innerWidth / 2
+    const clientY = Number.isFinite(event?.clientY) ? event.clientY : innerHeight / 2
     const x = (100 * clientX) / innerWidth
     const y = (100 * clientY) / innerHeight
-    const maxRadius =
+    const radius =
       (100 *
         Math.hypot(
           Math.max(clientX, innerWidth - clientX),
@@ -34,14 +96,8 @@
         )) /
       (Math.hypot(innerWidth, innerHeight) / Math.SQRT2)
 
-    document.documentElement.style.setProperty('--switch-x', `${x}%`)
-    document.documentElement.style.setProperty('--switch-y', `${y}%`)
-    document.documentElement.style.setProperty('--switch-r', `${maxRadius}%`)
-
-    document.startViewTransition(async () => {
-      isDark.value = !isDark.value
-      await nextTick()
-    })
+    pendingDark = nextDark
+    startReveal(nextDark, x, y, radius)
   })
 
   // ---------- 客户端专用逻辑 ----------
@@ -160,27 +216,20 @@
     transform: translateY(0);
   }
 
-  /* VitePress 2 外观切换：root 快照的圆形扩散 / 收缩 */
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
+  /* 外观切换：非阻塞的圆形扩散覆盖层。
+     pointer-events: none 保证动画期间顶部导航仍可点击；
+     z-index 只负责压住页面内容，不参与命中测试。 */
+  .theme-switch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    clip-path: circle(0 at var(--switch-x, 50%) var(--switch-y, 50%));
+    animation: theme-switch-reveal 300ms ease-in forwards;
+    will-change: clip-path;
   }
 
-  ::view-transition-new(root) {
-    animation: switch-appearance 300ms ease-in;
-  }
-
-  .dark::view-transition-new(root) {
-    animation: none;
-  }
-
-  .dark::view-transition-old(root) {
-    animation: switch-appearance 300ms ease-in reverse forwards;
-    z-index: 1;
-  }
-
-  @keyframes switch-appearance {
+  @keyframes theme-switch-reveal {
     from {
       clip-path: circle(0 at var(--switch-x, 50%) var(--switch-y, 50%));
     }
@@ -327,7 +376,7 @@
     width: 2em;
     height: 2em;
     font-size: 2em;
-    color: var(--vp-c-brand-3);
+    color: var(--vp-c-brand-text);
     justify-content: center;
     align-items: center;
     margin-left: -1em;

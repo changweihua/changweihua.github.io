@@ -298,7 +298,7 @@
   .progress-label {
     font-size: 10px;
     letter-spacing: 0.08em;
-    color: rgba(57, 63, 74, 0.68);
+    color: var(--vp-c-text-2);
     text-transform: uppercase;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
@@ -336,7 +336,8 @@
   .progress-num {
     font-size: 10px;
     letter-spacing: 0.06em;
-    color: rgba(53, 60, 71, 0.72);
+    /* 原为硬编码深灰 rgba(53,60,71,0.72)，深色主题下几乎不可见 */
+    color: var(--vp-c-text-2);
     min-width: 28px;
     text-align: center;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

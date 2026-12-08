@@ -26,7 +26,7 @@
 }
 
 .girl {
-  animation: slide var(--duration) ease-in-out infinite alternate;
+  animation: vp-loading-slide var(--duration) ease-in-out infinite alternate;
 }
 
 

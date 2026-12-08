@@ -111,7 +111,7 @@
     font-size: 22px;
     letter-spacing: 2px;
     font-weight: 500;
-    color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-text);
   }
 
   .card__title {
@@ -128,7 +128,7 @@
     font-size: 20px;
     font-weight: 600;
     text-decoration: none;
-    color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-text);
   }
 
   .card:hover .card__img--hover {
