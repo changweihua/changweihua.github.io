@@ -433,8 +433,6 @@ export default {
       // useMermaidPanZoom()
 
       if (router) {
-        setupPageViewTransition(router)
-
         router.onBeforeRouteChange = async (to) => {
           // Here you can set the routes you want to configure.
           if (to === '/') {
@@ -460,6 +458,9 @@ export default {
         router.onAfterPageLoad = async () => {
           useVisitData()
         }
+
+        // 必须放在 onAfterPageLoad 赋值之后，否则会被直接覆盖。
+        setupPageViewTransition(router)
       }
     }
   },
