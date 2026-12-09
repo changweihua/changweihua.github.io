@@ -14,7 +14,7 @@
 
 ```powershell
 npm run docs:dev      # 本地开发（vitepress --mode development --host）
-npm run docs:build    # 生产构建（vitepress build，CI 用）
+npm run docs:build    # 生产构建（仅 CI 用；本地不要跑，见 Conventions）
 npm run docs:preview  # 预览构建产物
 npm run docs:vbuild   # vmark && vitepress build
 npm test              # vitest 测试（vp test）
@@ -48,6 +48,7 @@ npm run check         # 检查 npm 包更新
 - 类型包（`@types/*`）放 `devDependencies`，不要放 `dependencies`。
 - 提交规范：commitizen + conventional commits（gitmoji 前缀，如 `:sparkles: feat:`）；lint-staged 会跑 eslint。
 - 代码规范：oxlint 检查、oxfmt 格式化；不用 prettier（已被 oxfmt 取代，虽在 devDependencies 但非主力）。
+- **改动后自测用 Playwright，不跑本地 build**：本机 `npm run docs:build` 会卡在 `building client + server bundles...`，生产构建交给 GitHub Actions CI。本地验证流程 = 起 `npm run docs:dev` + 用 `playwright`（已在 devDependencies）跑端到端冒烟：页面能开、路由跳转/前进后退正常、控制台无报错；不要把本地 build 是否成功当作验收条件。
 - 目录约定：忽略 `node_modules/`、`public/`、`fonts/`、`fonts-spider/`、`.github/`（分析代码时跳过这些）。
 - 路径注意：Windows 文件路径用反斜杠，但 VitePress URL / `manualChunks` 的 `id` 匹配统一用正斜杠 `/`。
 

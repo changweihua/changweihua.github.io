@@ -32,6 +32,7 @@ import SnakeTimeline from '../components/SnakeTimeline.vue'
 import RelatedPosts from './components/RelatedPosts.vue'
 import PrevNextByDate from './components/PrevNextByDate.vue'
 import Markmap from './components/Markmap.vue'
+import { setupPageViewTransition } from './composables/usePageViewTransition.ts'
 import MIcon from '../components/MIcon.vue'
 import RainbowAnimationSwitcher from '../components/RainbowAnimationSwitcher.vue'
 import directives from '../directives/index.ts'
@@ -62,6 +63,7 @@ import './styles/animations2.css'
 import './styles/animations3.css'
 
 import './styles/index.scss'
+import './styles/view-transition.css'
 import './styles/rainbow.scss'
 import './styles/vitepress.ext.scss'
 // 超宽屏适配放在最后：需要压过官方 scoped 样式与 ext.scss 的覆盖。
@@ -431,6 +433,8 @@ export default {
       // useMermaidPanZoom()
 
       if (router) {
+        setupPageViewTransition(router)
+
         router.onBeforeRouteChange = async (to) => {
           // Here you can set the routes you want to configure.
           if (to === '/') {

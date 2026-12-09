@@ -1,0 +1,54 @@
+/* 页面跳转：View Transition 只作用于正文快照，导航与侧栏保持原位。 */
+:root {
+  --vp-view-transition-duration: 300ms;
+  --vp-view-transition-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.VPNav {
+  view-transition-name: cw-site-nav;
+}
+
+.VPSidebar {
+  view-transition-name: cw-site-sidebar;
+}
+
+@keyframes cw-page-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.995);
+  }
+}
+
+@keyframes cw-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(1.005);
+  }
+}
+
+::view-transition-group(root) {
+  animation-duration: var(--vp-view-transition-duration);
+}
+
+::view-transition-old(root) {
+  animation: 200ms ease-in both cw-page-leave;
+}
+
+::view-transition-new(root) {
+  animation: var(--vp-view-transition-duration) var(--vp-view-transition-ease) both
+    cw-page-enter;
+}
+
+/* 固定布局元素不参与位移，只保留浏览器默认的无变化交叉淡入。 */
+::view-transition-group(cw-site-nav),
+::view-transition-group(cw-site-sidebar) {
+  animation-duration: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}
