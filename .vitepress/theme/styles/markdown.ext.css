@@ -143,6 +143,28 @@ picture {
   display: block;
 }
 
+/* markdown-it 插件在文章开头插入的封面 */
+.article-cover {
+  margin: 1.5rem 0 2rem;
+}
+
+.article-cover img,
+.article-cover picture {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 360px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background-color: var(--vp-c-bg-soft);
+}
+
+.dark .article-cover img,
+.dark .article-cover picture {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
 .VPFeatures span[role=list] {
   display: inline-flex;
   flex-direction: column;

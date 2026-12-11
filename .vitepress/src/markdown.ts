@@ -19,6 +19,7 @@ import vitepressEncrypt from 'markdown-it-vitepress-encrypt'
 import MarkdownItGitHubMentionCard from 'markdown-it-github-mention-card'
 import picturePlugin from '../plugins/markdown/markdown-it-picture.ts'
 import { pathHashWrapperPlugin } from '../plugins/markdown/pathHashWrapper.ts'
+import { articleCoverPlugin } from '../plugins/markdown/articleCover.ts'
 import { renderMarkmapBlock } from '../plugins/markdown/markdownMarkmap.ts'
 import { hasHeadingAfter } from '../plugins/markdown/codeBarPlugin.ts'
 import glossary from './glossary.json' with { type: 'json' }
@@ -99,6 +100,7 @@ const markdown: MarkdownOptions | undefined = {
     md.use(MarkdownItMathJaX3PRO)
     md.use(MarkdownItGitHubMentionCard)
     md.use(pathHashWrapperPlugin)
+    md.use(articleCoverPlugin)
     md.use(picturePlugin, {
       containerClasses: ['figure-list', 'image-gallery', 'custom-container'],
       // 插件只认 formats；JXL 浏览器支持差，不再生成/输出 JXL 变体

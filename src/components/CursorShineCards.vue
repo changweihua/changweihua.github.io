@@ -161,6 +161,8 @@ function getOriginalExt(filePath: string): string {
  * @returns 如 '/images/photo-400w.webp 400w, /images/photo-800w.webp 800w, ...'
  */
 function buildSrcset(filePath: string, ext: string): string {
+  // data URI 封面没有对应的响应式文件，交给 <img src> 直接显示
+  if (!filePath || filePath.startsWith('data:')) return ''
   const base = getBasePath(filePath)
   return WIDTHS.map(w => `${base}-${w}w.${ext} ${w}w`).join(', ')
 }
@@ -171,8 +173,8 @@ function initCardMouseEvt() {
 }
 
 function isSVG(url: string | undefined): boolean {
-  if (!url) return false
-  return url.toLowerCase().endsWith('.svg') || url.includes('.svg?') || url.includes('data:image/svg+xml')
+  if (!url || url.startsWith('data:')) return false
+  return url.toLowerCase().endsWith('.svg') || url.includes('.svg?')
 }
 
 function handleCardElMouseProperty(e: MouseEvent) {

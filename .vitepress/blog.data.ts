@@ -1,5 +1,5 @@
 import { createContentLoader, type SiteConfig } from 'vitepress'
-import { createHash } from 'crypto'
+import { hashArticlePath, resolveCover } from './utils/article-cover.ts'
 
 export interface Post {
   title: string
@@ -58,28 +58,7 @@ function parseEast8Date(dateStr: string): { time: number; string: string } {
   return { time, string: dateStr }
 }
 
-function getCurrentYearMonth(): string {
-  const now = Date.now()
-  const dateObj = new Date(now + 8 * 60 * 60 * 1000)
-  const year = dateObj.getUTCFullYear()
-  const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0')
-  return `${year}-${month}`
-}
-
-function calculateHash(content: string): string {
-  return createHash('md5').update(content).digest('hex').slice(0, 8)
-}
-
-function ensureLeadingSlash(path: string): string {
-  return path.startsWith('/') ? path : `/${path}`
-}
-
-function isTargetFile(filePath: string): boolean {
-  if (!filePath) return false
-  const normalizedPath = ensureLeadingSlash(filePath).replace(/\\/g, '/')
-  const currentMonth = getCurrentYearMonth()
-  return normalizedPath.includes(`/blog/${currentMonth}/`)
-}
+const MAX_POSTS = 30
 
 // ------------------------------------------------------
 const loader = createContentLoader(
@@ -91,30 +70,20 @@ const loader = createContentLoader(
 
     transform(raws) {
       const grouped: Data = {}
-      const imagePattern = /!\[(.*?)\]\((.*?)\)/gm
 
       raws.forEach((item) => {
         const { url, frontmatter, excerpt, src } = item
-
-        if (!isTargetFile(url)) return
 
         // ✅ 从原始内容中提取 date，而不是使用 frontmatter.date
         const rawDate = extractDateFromSrc(src)
         const { time, string: dateString } = parseEast8Date(rawDate)
 
-        let cover = frontmatter['cover'] || ''
-        if (!cover && src) {
-          let match: RegExpExecArray | null
-          while ((match = imagePattern.exec(src)) !== null) {
-            cover = match[2]
-            break
-          }
-        }
-
         let filePath = url
         if (filePath.endsWith('.html')) {
           filePath = filePath.substring(0, filePath.length - 5) + '.md'
         }
+
+        const { cover, coverAlt } = resolveCover(src, frontmatter, filePath)
 
         let locale = url.split('/')[1] || 'root'
         const config = (globalThis as any).VITEPRESS_CONFIG as SiteConfig
@@ -124,14 +93,22 @@ const loader = createContentLoader(
         if (!grouped[locale]) grouped[locale] = []
         grouped[locale].push({
           title: frontmatter.title || 'Untitled',
-          hash: calculateHash(filePath),
+          hash: hashArticlePath(filePath),
           url,
           excerpt,
           date: { time, string: dateString },   // 使用我们自己解析的值
           cover,
-          coverAlt: frontmatter['coverAlt'],
+          coverAlt,
         })
       })
+
+      // 全量博客按日期倒序取最新 MAX_POSTS 条；本月不足时自动向前补齐
+      for (const locale of Object.keys(grouped)) {
+        grouped[locale] = grouped[locale]
+          .filter((post) => post.date.time > 0)
+          .sort((a, b) => b.date.time - a.date.time || a.url.localeCompare(b.url))
+          .slice(0, MAX_POSTS)
+      }
 
       return grouped
     },
