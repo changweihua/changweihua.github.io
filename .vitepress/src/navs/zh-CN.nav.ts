@@ -30,6 +30,11 @@ export const getZhCNNav: () => DefaultTheme.NavItem[] = () => {
       activeMatch: '/zh-CN/manual/'
     },
     {
+      text: 'UI 质感',
+      link: '/zh-CN/manual/ui-premium-guide.md',
+      activeMatch: '/zh-CN/manual/ui-premium-guide'
+    },
+    {
       text: '那些年',
       items: [
         { text: '2026', link: '/zh-CN/me.2026.md' },

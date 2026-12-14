@@ -62,7 +62,7 @@ const progressStyle = {
   .progress {
     width: 100%;
     height: 6px;
-    background: #f0f0f0;
+    background: var(--vp-c-bg-soft);
     border-radius: 3px;
     margin: 15px 0;
     overflow: hidden;

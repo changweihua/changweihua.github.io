@@ -66,10 +66,13 @@ const updateValues = () => {
 };
 
 const update = () => {
+  // 末尾 250ms 左右减速：剩余量越小步长越小，避免数字生硬停在目标值。
+  const remaining = Math.abs(props.target - current);
+  const easedStep = remaining < step * 6 ? Math.max(1, Math.ceil(remaining / 6)) : step;
   if (props.target - current > 0) {
-    current += step;
+    current += easedStep;
   } else {
-    current -= step;
+    current -= easedStep;
   }
   if (current >= 1000) {
     separatorRef.value && separatorRef.value.classList.add("show");
@@ -91,6 +94,11 @@ const update = () => {
 
 onMounted(() => {
   nextTick(function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      current = props.target;
+      updateValues();
+      return;
+    }
     requestAnimationFrame(start);
   });
 });
@@ -110,6 +118,8 @@ onMounted(() => {
   .left,
   .right {
     text-align: right;
+    /* 固定宽度，数字滚动时不抖动 */
+    min-width: 3ch;
   }
 
   .right {
@@ -142,12 +152,8 @@ onMounted(() => {
 .container {
   display: grid;
   place-items: center;
-  background: #ffc107;
+  background: var(--vp-c-brand-soft);
   font-style: italic;
   font-weight: bold;
-}
-
-:root {
-  --labs-sys-color-on-background: black;
 }
 </style>

@@ -15,7 +15,7 @@
       <Transition name="c-tooltip">
         <div 
           v-if="visible" 
-          class="c-tooltip" 
+          class="c-tooltip premium-surface premium-squircle--control" 
           :class="[placementClass, sizeClass]"
           :style="tooltipStyle"
           ref="tooltipRef"
@@ -194,9 +194,9 @@ watch(visible, (newVal) => {
   position: absolute;
   z-index: 1000;
   padding: 6px 12px;
-  background: rgba(0, 0, 0, 0.85);
-  color: white;
-  border-radius: 4px;
+  background: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-1);
+  border-radius: var(--premium-radius-control);
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
@@ -222,7 +222,7 @@ watch(visible, (newVal) => {
   position: absolute;
   width: 8px;
   height: 8px;
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--vp-c-bg-alt);
   transform: rotate(45deg);
 }
 
@@ -292,13 +292,25 @@ watch(visible, (newVal) => {
 
 .c-tooltip-enter-active,
 .c-tooltip-leave-active {
-  transition: opacity 0.2s, transform 0.2s;
+  transition: opacity 0.16s var(--vp-premium-ease), transform 0.16s var(--vp-premium-ease);
 }
 
 .c-tooltip-enter-from,
 .c-tooltip-leave-to {
   opacity: 0;
-  transform: scale(0.95);
+  transform: translateY(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-tooltip-enter-active,
+  .c-tooltip-leave-active {
+    transition: none;
+  }
+
+  .c-tooltip-enter-from,
+  .c-tooltip-leave-to {
+    transform: none;
+  }
 }
 
 .c-tooltip--top {

@@ -105,8 +105,18 @@ class Particle {
   }
 }
 
-// 平滑跟随鼠标
+let reduceMotion = false;
+
+// 平滑跟随鼠标；减少动态效果时退化为 1:1 直接跟随。
 function updateMousePosition() {
+  if (reduceMotion) {
+    mouse.x = targetMouse.x;
+    mouse.y = targetMouse.y;
+    lastMouse.x = mouse.x;
+    lastMouse.y = mouse.y;
+    return;
+  }
+
   const dx = targetMouse.x - mouse.x;
   const dy = targetMouse.y - mouse.y;
 
@@ -167,6 +177,7 @@ function initParticles() {
 }
 
 onMounted(() => {
+  reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (typeof globalThis  !== "undefined") {
     ctx = canvas.value.getContext("2d");
     handleResize();

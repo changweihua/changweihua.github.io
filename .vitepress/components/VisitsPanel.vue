@@ -53,7 +53,7 @@ onMounted(function () {
 }
 .container {
   background-color: var(--vp-c-bg);
-  border-radius: 8px;
+  border-radius: var(--premium-radius-control);
   width: 100%;
   min-height: 32px;
 }
@@ -80,6 +80,12 @@ onMounted(function () {
 @media (max-width: 640px) {
   .dacing-figure {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-bg {
+    animation: none;
   }
 }
 </style>

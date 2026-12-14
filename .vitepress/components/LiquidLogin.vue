@@ -50,6 +50,7 @@ export default {
   },
   methods: {
     handleMouseMove(e) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const card = this.$refs.tiltCard
       const rect = card.getBoundingClientRect()
       const x = e.clientX - rect.left

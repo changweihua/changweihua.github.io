@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 
 <template>
-    <div class="href-card">
+    <div class="href-card premium-surface premium-squircle premium-press">
         <a :href="props.url" target="_blank">
             <p class="description">{{ props.title }}<br><span>{{ props.description }}</span></p>
             <div class="logo">
@@ -27,24 +27,22 @@ const props = withDefaults(defineProps<Props>(), {
 </template>
 
 <style scoped>
-/* 卡片背景 */
+/* 视觉层由 premium-surface / premium-squircle / premium-press 提供。
+   hover 只提亮边框，文字颜色不变，保证正文可读性。 */
 .href-card {
-    background-color: var(--vp-c-bg-soft);
-    border-radius: 8px;
     padding: 8px 16px 8px 8px;
-    transition: color 0.5s, background-color 0.5s;
     margin-top: 15px;
 }
 
-/* 卡片鼠标悬停 */
 .href-card:hover {
-    background-color: var(--vp-c-yellow-soft);
+    border-color: color-mix(in srgb, var(--vp-c-brand-1) 55%, transparent);
 }
 
 /* 链接样式 */
 .href-card a {
     display: flex;
     align-items: center;
+    text-decoration: none;
 }
 
 /* 描述链接文字 */
@@ -69,8 +67,4 @@ const props = withDefaults(defineProps<Props>(), {
     object-fit: contain;
 }
 
-/* 链接下划线去除 */
-.vp-doc a {
-    text-decoration: none;
-}
 </style>

@@ -66,6 +66,9 @@ import './styles/index.scss'
 import './styles/view-transition.css'
 import './styles/rainbow.scss'
 import './styles/vitepress.ext.scss'
+// 高级 UI 质感层：连续曲率、按压回弹、焦点玻璃面。
+// 放在 ultrawide 之前，保留超宽屏作为最终覆盖层。
+import './styles/premium-ui.css'
 // 超宽屏适配放在最后：需要压过官方 scoped 样式与 ext.scss 的覆盖。
 import './styles/ultrawide.scss'
 

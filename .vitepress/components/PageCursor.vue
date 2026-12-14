@@ -11,28 +11,59 @@ const cursor = ref<HTMLElement | null>(null)
 const cursorType = ref('auto')
 const cursorState = ref('')
 
-let myReq: number = 0
+let myReq = 0
+let targetX = 0
+let targetY = 0
+let x = 0
+let y = 0
+let vx = 0
+let vy = 0
+let initialized = false
+let reduceMotion = false
+
+// 弹簧求解：v = (v + (target - x) * k) * d，x += v。
+// k 越大越跟手，d 越小越快停；低性能设备与 reduced-motion 直接跟随。
+const SPRING_STIFFNESS = 0.18
+const SPRING_DAMPING = 0.76
+
+function tick() {
+    if (cursor.value) {
+        if (reduceMotion || !initialized) {
+            x = targetX
+            y = targetY
+            vx = 0
+            vy = 0
+        } else {
+            vx = (vx + (targetX - x) * SPRING_STIFFNESS) * SPRING_DAMPING
+            vy = (vy + (targetY - y) * SPRING_STIFFNESS) * SPRING_DAMPING
+            x += vx
+            y += vy
+        }
+        cursor.value.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    }
+    myReq = requestAnimationFrame(tick)
+}
 
 function onMousemove(event: MouseEvent) {
     if (!cursor.value) return
 
-    cancelAnimationFrame(myReq)
-
     const { clientX, clientY } = event
     const target = event.target as HTMLElement
+    targetX = clientX
+    targetY = clientY
+    if (!initialized) {
+        x = targetX
+        y = targetY
+        initialized = true
+    }
 
-    myReq = requestAnimationFrame(() => {
-        const style = cursor.value!.style
-        style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`
-        cursorType.value = getComputedStyle(target)?.cursor || 'auto'
+    cursorType.value = getComputedStyle(target)?.cursor || 'auto'
 
-        const hideCursorSelectorList = Array.isArray(props.hideCursorSelector)
-            ? props.hideCursorSelector
-            : [props.hideCursorSelector]
-        const hideCursor = hideCursorSelectorList.some(item => target.closest(item) !== null)
-        style.opacity = hideCursor ? '0' : '1'
-        style.transition = hideCursor ? '0.2s ease-out' : '0.125s ease-out'
-    })
+    const hideCursorSelectorList = Array.isArray(props.hideCursorSelector)
+        ? props.hideCursorSelector
+        : [props.hideCursorSelector]
+    const hideCursor = hideCursorSelectorList.some(item => target.closest(item) !== null)
+    cursor.value.style.opacity = hideCursor ? '0' : '1'
 }
 
 function onMousedown() {
@@ -44,12 +75,18 @@ function onMouseup() {
 }
 
 onMounted(() => {
+    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (cursor.value) {
+        cursor.value.style.transition = 'opacity 0.2s ease-out'
+    }
+    myReq = requestAnimationFrame(tick)
     globalThis.document.addEventListener('mousemove', onMousemove)
     globalThis.document.addEventListener('mousedown', onMousedown)
     globalThis.document.addEventListener('mouseup', onMouseup)
 })
 
 onUnmounted(() => {
+    cancelAnimationFrame(myReq)
     globalThis.document.removeEventListener('mousemove', onMousemove)
     globalThis.document.removeEventListener('mousedown', onMousedown)
     globalThis.document.removeEventListener('mouseup', onMouseup)

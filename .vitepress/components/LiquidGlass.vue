@@ -8,7 +8,7 @@
     <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-gradient-to-br from-indigo-400/30 to-purple-400/35 rounded-full blur-3xl"></div>
 
     <!-- 顶部导航栏 -->
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/60 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/70">
+    <nav class="fixed top-0 left-0 right-0 z-50 premium-glass-nav">
         <div class="container mx-auto px-6 py-4">
             <div class="flex items-center justify-between">
                 <!-- Logo区域 -->
@@ -1024,3 +1024,20 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+/* 演示组件保留独立玻璃视觉，但动态效果必须可关闭 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-float {
+    animation: none !important;
+  }
+
+  [class*="hover:scale"] {
+    transition: none !important;
+  }
+
+  [class*="hover:scale"]:hover {
+    transform: none !important;
+  }
+}
+</style>

@@ -98,22 +98,41 @@ function showTips() {
   .driver-popover-next-btn,
   .driver-popover-prev-btn,
   .pass-btn {
-    color: #fff;
-    background-color: #2774e9;
-    border-color: #2774e9;
+    color: var(--vp-c-brand-text);
+    background-color: var(--vp-c-brand-1);
+    border-color: var(--vp-c-brand-1);
     height: 32px;
     padding: 0 15px;
     font-size: 16px;
-    border-radius: 6px;
+    border-radius: var(--premium-radius-control);
+    corner-shape: squircle;
+    corner-shape: superellipse(4);
     text-shadow: inherit;
+    cursor: pointer;
+    transition:
+      transform 0.26s var(--vp-premium-press-ease),
+      box-shadow 0.26s var(--vp-premium-ease);
     &:hover,
     &:focus {
-      background-color: #2774e9;
+      background-color: var(--vp-c-brand-2);
+    }
+    &:active {
+      transform: scale(0.96);
+      transition-duration: 0.08s;
     }
   }
   .driver-popover-description {
     margin-bottom: 20px;
     margin-top: 20px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-popover :is(.driver-popover-next-btn, .driver-popover-prev-btn, .pass-btn) {
+    transition: none;
+  }
+  .customer-popover :is(.driver-popover-next-btn, .driver-popover-prev-btn, .pass-btn):active {
+    transform: none;
   }
 }
 </style>

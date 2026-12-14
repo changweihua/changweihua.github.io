@@ -27,7 +27,11 @@
 </script>
 
 <template>
-  <button :disabled="isDisabled" @click="handleClick">
+  <button
+    class="premium-surface premium-press premium-squircle--control"
+    :disabled="isDisabled"
+    @click="handleClick"
+  >
     <slot :time="time" :isTiming="isTiming"></slot>
     <template v-if="!$slots.default">
       {{isTiming ? `${time}s 后重试` : "获取验证码"}}
@@ -38,10 +42,10 @@
 <style scoped>
   button {
     padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    background-color: #409eff;
-    color: #ffffff;
+    border-color: color-mix(in srgb, var(--vp-c-brand-1) 60%, transparent);
+    background-color: var(--vp-c-brand-1);
+    background-image: none;
+    color: #fff;
     font-size: 14px;
     cursor: pointer;
     outline: none;
@@ -51,19 +55,18 @@
     margin-left: 10px;
   }
 
-  button:hover {
-    background-color: #66b1ff;
+  button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--vp-c-brand-1) 84%, white);
   }
 
-  button:active {
-    background-color: #288ae2;
+  button:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--vp-c-brand-1) 90%, black);
   }
 
-  button[disabled] {
-    cursor: not-allowed;
-    color: #fff;
-    background-color: #a0cfff;
-    border-color: #a0cfff;
+  button:disabled {
+    background-color: color-mix(in srgb, var(--vp-c-brand-1) 45%, var(--vp-c-bg-soft));
+    border-color: transparent;
+    color: var(--vp-c-text-2);
   }
 </style>
 

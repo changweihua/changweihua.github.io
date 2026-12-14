@@ -161,8 +161,8 @@ onUnmounted(() => {
 }
 
 .card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  /* 视觉层交给 ArticleCard 的 premium-surface / premium-squircle，
+     这里只保留布局与文字属性，避免 scoped 样式覆盖全局工具类。 */
   font-weight: 600;
 }
 

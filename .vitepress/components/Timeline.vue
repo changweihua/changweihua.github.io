@@ -3,7 +3,7 @@
   <div class="content">
     <ul class="dynamicFiles" v-for="(item, index) in timeAxis" :key="index">
       <li>{{ item.time }}</li>
-      <li class="detail">{{ item.address }}</li>
+      <li class="detail premium-surface premium-squircle--control">{{ item.address }}</li>
     </ul>
   </div>
 </template>
@@ -44,14 +44,14 @@ const timeAxis = [
   position: relative;
   line-height: 36px;
   font: 24px PingFangSC-Regular;
-  color: #17233d;
+  color: var(--vp-c-text-1);
   padding-left: 32px;
 
   .detail {
     margin-top: 8px;
     padding: 12px 20px;
-    background: #eaf6ff;
-    border-radius: 12px;
+    background: var(--vp-c-brand-soft);
+    border-radius: var(--premium-radius-control);
   }
 
   &:before {
@@ -62,7 +62,7 @@ const timeAxis = [
     height: 12px;
     width: 12px;
     border-radius: 50%;
-    background: linear-gradient(318deg, #cbcfe2 0%, #dfe7f0 100%);
+    background: linear-gradient(318deg, var(--vp-c-divider) 0%, var(--vp-c-brand-soft) 100%);
     z-index: 1;
   }
   &:after {
@@ -72,7 +72,7 @@ const timeAxis = [
     bottom: -28px;
     content: "";
     width: 1px;
-    border-right: 1px solid #dde4ef;
+    border-right: 1px solid var(--vp-c-divider);
   }
   &:not(:first-child) {
     padding-top: 20px;

@@ -1,5 +1,5 @@
 <template>
-  <div class="card">
+  <div class="card premium-squircle">
     Magic Card
   </div>
 </template>
@@ -17,25 +17,15 @@
 }
 
 
-body {
-  min-height: 100vh;
-  background: #212534;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  padding-top: 4rem;
-  padding-bottom: 2rem;
-  box-sizing: border-box;
-}
-
-
 .card {
   background: #191c29;
   width: var(--card-width);
   height: var(--card-height);
   padding: 3px;
   position: relative;
-  border-radius: 6px;
+  border-radius: var(--premium-radius-card);
+  corner-shape: squircle;
+  corner-shape: superellipse(4);
   justify-content: center;
   align-items: center;
   text-align: center;
@@ -62,7 +52,9 @@ body {
   content: "";
   width: 104%;
   height: 102%;
-  border-radius: 8px;
+  border-radius: calc(var(--premium-radius-card) + 2px);
+  corner-shape: squircle;
+  corner-shape: superellipse(4);
   background-image: linear-gradient(var(--rotate), #5ddcff, #3c67e3 43%, #4e00c2);
   position: absolute;
   z-index: -1;
@@ -95,6 +87,13 @@ a {
   font-family: sans-serif;
   font-weight: bold;
   margin-top: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card::before,
+  .card::after {
+    animation: none;
+  }
 }
 </style>
 

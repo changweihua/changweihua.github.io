@@ -1,5 +1,5 @@
 <template>
-  <article class="card" @mousemove="handleMouseMove" @mouseleave="handleMouseLeave" ref="articleCard"
+  <article class="card premium-surface premium-squircle premium-press" @mousemove="handleMouseMove" @mouseleave="handleMouseLeave" ref="articleCard"
     @click="handleMouseClick">
     <div class="card__info-hover flex justify-between">
       <m-icon class="item" icon="solar:refresh-bold" :width="20" :height="20" />
@@ -254,8 +254,7 @@ onUnmounted(() => {
     background-repeat: no-repeat;
     width: 100%;
     height: 200px;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-radius: inherit;
   }
 
   .card__info-hover {
@@ -274,32 +273,23 @@ onUnmounted(() => {
     width: 100%;
     position: absolute;
     height: 200px;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-radius: inherit;
     top: 0;
   }
 
   .card {
     height: 350px;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0, 1);
-    background-color: var(--vp-c-bg-soft);
     width: 100%;
     position: relative;
-    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0px 13px 10px -7px rgba(0, 0, 0, 0.1);
-  }
-
-  .card:hover {
-    box-shadow: 0px 30px 18px -8px rgba(0, 0, 0, 0.1);
-    transform: scale(1.01, 1.02);
+    /* 视觉层（背景/边框/阴影/圆角）统一由 premium-surface + premium-squircle 提供。
+       ripple 逻辑保持不变，只保留布局尺寸。 */
   }
 
   .card__info {
     z-index: 2;
-    background-color: var(--vp-c-bg-soft);
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
+    background-color: var(--premium-surface-bg);
+    border-radius: inherit;
     padding: 16px 24px 24px 24px;
   }
 

@@ -1,10 +1,10 @@
 <template>
   <div class="markdown-copy-buttons">
     <div class="markdown-copy-buttons-inner">
-      <button ref="copyBtn" class="copy" @click="copyMarkdown">
+      <button ref="copyBtn" class="copy premium-surface premium-press premium-squircle--control" @click="copyMarkdown">
         <span v-html="copied ? iconCheck : iconCopy"></span> Copy as Markdown
       </button>
-      <button ref="downloadBtn" class="download" @click="downloadMarkdown">
+      <button ref="downloadBtn" class="download premium-surface premium-press premium-squircle--control" @click="downloadMarkdown">
         <span v-html="downloaded ? iconCheck : iconDownload"></span> Download as Markdown
       </button>
     </div>
@@ -75,16 +75,15 @@ function downloadMarkdown() {
   gap: 12px;
 }
 .markdown-copy-buttons button {
-  border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: background 0.2s, border 0.2s;
+  padding: 8px 14px;
 }
-.markdown-copy-buttons button:hover {
-  color: white;
+.markdown-copy-buttons button:hover:not(:disabled) {
+  color: var(--vp-c-brand-1);
 }
 .markdown-copy-buttons img {
   vertical-align: middle;

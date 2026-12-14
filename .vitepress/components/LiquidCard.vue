@@ -84,6 +84,7 @@ import { useTemplateRef } from "vue";
 const tiltCardRef = useTemplateRef<HTMLDivElement>("tiltCard");
 
 function handleMouseMove(e: MouseEvent) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   if (tiltCardRef.value) {
     const card = tiltCardRef.value;
     const rect = card.getBoundingClientRect();

@@ -2,12 +2,12 @@
   <div class="c-skeleton" :class="[sizeClass, { 'c-skeleton--round': round, 'c-skeleton--circle': circle }]">
     <div 
       v-if="circle" 
-      class="c-skeleton-element c-skeleton-circle"
+      class="c-skeleton-element c-skeleton-circle premium-skeleton"
       :style="circleStyle"
     />
     <div 
       v-else 
-      class="c-skeleton-element c-skeleton-rect"
+      class="c-skeleton-element c-skeleton-rect premium-skeleton"
       :style="rectStyle"
     />
     <div v-if="loading" class="c-skeleton-animation" />
@@ -62,11 +62,11 @@ const circleStyle = computed(() => {
 }
 
 .c-skeleton-element {
-  background: #f0f0f0;
+  background: var(--vp-c-bg-soft);
 }
 
 .c-skeleton-rect {
-  border-radius: 4px;
+  border-radius: var(--premium-radius-control);
 }
 
 .c-skeleton-circle {
@@ -102,6 +102,12 @@ const circleStyle = computed(() => {
   }
   100% {
     transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-skeleton-animation {
+    animation: none;
   }
 }
 </style>

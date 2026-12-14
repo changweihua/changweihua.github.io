@@ -74,7 +74,7 @@
     height: 48px;
   background-color: var(--vp-c-red-1);
   border-radius: 50%;
-    transition: transform 0.5s;
+    transition: transform 0.5s var(--vp-premium-press-ease);
     top: 8px;
     left: 0;
     right: 0;
@@ -109,6 +109,14 @@
     animation: vp-float-jello 1s;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    [class*="icon-share-"] {
+      transition: none;
+    }
+    :checked + .target .share {
+      animation: none;
+    }
+  }
 }
 </style>
 

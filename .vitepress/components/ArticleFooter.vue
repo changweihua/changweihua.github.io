@@ -1,5 +1,5 @@
 <template>
-  <div class="like-dislike-container my-3">
+  <div class="like-dislike-container premium-surface premium-squircle my-3">
     <div class="text-content flex flex-col items-center justify-center gap-3">
       <DiceBearAvatar
         :seed="route.path"
@@ -136,14 +136,23 @@
 </script>
 
 <style scoped>
+  @media (prefers-reduced-motion: reduce) {
+    .like-dislike-container,
+    .like-dislike-container .icons,
+    .like-dislike-container .svgs,
+    .like-dislike-container .icons :is(#icon-like-solid, #icon-like-regular, #icon-dislike-solid, #icon-dislike-regular) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
   .like-dislike-container {
     --dark-grey: var(--vp-c-text-1);
     --middle-grey: var(--vp-c-text-1);
-    --lightest-grey: linear-gradient(#fafafa, #ebebeb);
     --shadow: 0 5px 5px 0 #00000026;
     --shadow-active: 0 5px 5px 0 #00000026;
-    --border-radius-main: 10px;
-    --border-radius-icon: 50px;
+    --border-radius-main: var(--premium-radius-card);
+    --border-radius-icon: var(--premium-radius-pill);
     position: relative;
     display: flex;
     text-align: center;
@@ -154,8 +163,8 @@
     opacity: 0.9;
     padding: 1.5rem;
     font-weight: 600;
-    border-radius: var(--border-radius-main);
-    transition: 0.2s ease all;
+    border-radius: inherit;
+    transition: box-shadow 0.26s var(--vp-premium-ease);
     width: 100%;
   }
 

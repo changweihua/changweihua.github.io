@@ -7,7 +7,7 @@ const nValues = [
   { n: 0.5, label: "菱形 (n=0.5)" },
   { n: 1, label: "菱形 (n=1)" },
   { n: 2, label: "椭圆 (n=2)" },
-  { n: 3.5, label: "超椭圆 (n=3.5)" },
+  { n: 4, label: "超椭圆 (n=4)" },
   { n: 10, label: "方圆形 (n=10)" },
 ];
 
@@ -23,7 +23,7 @@ interface SuperellipseAvatarProps {
   src?: string;
   /**
    * 超椭圆指数，越小越圆
-   * @default 3
+   * @default 4
    */
   n?: number;
   /**
@@ -60,7 +60,7 @@ export const SuperellipseAvatar = defineComponent({
     src: String,
     n: {
       type: Number,
-      default: 3.5,
+      default: 4,
     },
     backgroundColor: {
       type: String,

@@ -1,5 +1,5 @@
 <template>
-    <div class="sound flex w-[380px] s:w-[500px] md:w-[900px] lg:w-[1200px]">
+    <div class="sound premium-surface flex w-[380px] s:w-[500px] md:w-[900px] lg:w-[1200px]">
         <div class="box">
             <p class="text" id="myParagraph">
                 欢迎来到「CMONO.NET」，一个小小的赞和留言也是博主最大的动力
@@ -19,10 +19,9 @@
 
 .sound {
   height: 38px;
-  background-color: var(--vp-c-brand-2, #e9e4f5);
-  opacity: 0.65;
+  background-color: var(--vp-c-brand-soft);
   color: var(--vp-c-text-1);
-  border-radius: 20px;
+  border-radius: var(--premium-radius-pill);
   margin: 20px auto;
   gap: 10px;
   overflow: hidden;
@@ -49,6 +48,14 @@
 
 .text:hover {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text {
+    animation: none;
+    left: 0;
+    position: relative;
+  }
 }
 
 </style>
