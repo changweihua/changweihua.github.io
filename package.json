@@ -1,7 +1,7 @@
 {
   "name": "changweihua.github.io",
   "type": "module",
-  "version": "0.13.16",
+  "version": "0.13.17",
   "description": "Personal documentation site built with VitePress",
   "author": "常伟华 (https://github.com/changweihua)",
   "license": "ISC",

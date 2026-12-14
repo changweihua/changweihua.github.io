@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.13.17](https://github.com/changweihua/changweihua/compare/0.13.16...0.13.17) (2026-12-14)
+
+### Bug Fixes
+
+* **ci:** 修复 deploy-pages 找不到 Pages artifact 的竞态失败 ([2b73d91](https://github.com/changweihua/changweihua/commit/2b73d91c2e60ec599a24cbb8f51684a116866efe))
+
+### Performance Improvements
+
+* 瘦身部署资源，从 991 MiB 降至 583 MiB ([bf541eb](https://github.com/changweihua/changweihua/commit/bf541ebc2491bcbba4864657b464c7ae62e0ea26))
+
 ## [0.13.16](https://github.com/changweihua/changweihua/compare/0.13.15...0.13.16) (2026-10-09)
 
 ## [0.13.15](https://github.com/changweihua/changweihua/compare/0.13.14...0.13.15) (2026-10-09)
