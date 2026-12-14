@@ -1,0 +1,8 @@
+repository: changweihua/changweihua.github.io
+version: v0.13.17
+commit: 14835a641392c2a54dee7082c40879d050102985
+branch: master
+workflow: Create Source Branch on Release Commit
+run_id: 49204695307
+built_at: 2026-12-14T03:21:43Z
+triggered_by: changweihua

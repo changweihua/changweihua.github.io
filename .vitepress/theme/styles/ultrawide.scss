@@ -1,0 +1,265 @@
+/**
+ * 超宽屏（ultrawide）适配
+ * --------------------------------------------------------------------------
+ * VitePress 2 的布局宽度是固定 rem 值：
+ *
+ *   --vp-layout-max-width : 90rem  (1440px)  整页布局带
+ *   .VPDoc .container     : 69rem  (1104px)  文档容器
+ *   .content              : 49rem  (784px)   正文列外框
+ *   .content-container    : 43rem  (688px)   正文阅读列
+ *   .aside-container      : 14rem  (224px)   右侧大纲
+ *
+ * 在 2560px / 3440px 这类显示器上，1104px 的内容居中后两侧会各留 700–1200px
+ * 的死白区，页面看起来"缩在中间一小块"，信息密度极低。
+ *
+ * 这里采取的策略是**按视口宽度分级放大布局尺度**，而不是无限拉宽正文列——
+ * 正文列拉到 60rem 以上时一行超过 40 个汉字，很难断行，可读性会下降。
+ * 所以正文加幅度有限，主要放大的是布局带、侧栏、右侧大纲、字号与间距。
+ *
+ * 分级：
+ *   ≥ 110rem (1760px)  轻微放大：布局带 + 侧栏 + 大纲 + 间距
+ *   ≥ 140rem (2240px)  中度放大：正文同步加宽，字号 17px
+ *   ≥ 180rem (2880px)  大幅放大：正文进一步加宽，字号 18px
+ *
+ * 注意特异性：官方 `.VPDoc` 是 scoped 样式，实际选择器带 `[data-v-xxx]`，
+ * 特异性 (0,4,0)。本站的覆盖必须写成 `.VPDoc.VPDoc.VPDoc ...`（同样是 0,4,0
+ * 但本站样式后加载）才能压过它，只写两重会输给官方的 `[data-v]`。
+ */
+
+/* ==========================================================================
+   1. 布局尺度分级
+   ========================================================================== */
+
+@media (min-width: 110rem) {
+  :root {
+    /* 整页布局带：官方 90rem → 100rem。侧栏与右侧大纲的对齐都基于它。 */
+    --vp-layout-max-width: 100rem;
+    /* 侧栏加宽，容纳更长的中文条目 */
+    --vp-sidebar-width: 19rem;
+  }
+
+  /* 文档容器加宽，给正文与大纲更多呼吸空间 */
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .container {
+    max-width: 78rem;
+  }
+
+  /* 正文：.content 的 max-width 会先卡住内容，.content-container 再卡一层，
+     两者必须同步放开，只改一个无效。 */
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .content {
+    max-width: 54rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .content-container {
+    max-width: 48rem;
+  }
+
+  /* 右侧大纲加宽 */
+  .VPDoc.VPDoc.VPDoc .aside {
+    max-width: 18rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside-container,
+  .VPDoc.VPDoc.VPDoc .aside-curtain {
+    width: 16rem;
+  }
+}
+
+@media (min-width: 140rem) {
+  :root {
+    --vp-layout-max-width: 118rem;
+    --vp-sidebar-width: 21rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .container {
+    max-width: 88rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .content {
+    max-width: 60rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .content-container {
+    max-width: 54rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside {
+    max-width: 20rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside-container,
+  .VPDoc.VPDoc.VPDoc .aside-curtain {
+    width: 18rem;
+  }
+}
+
+@media (min-width: 180rem) {
+  :root {
+    --vp-layout-max-width: 138rem;
+    --vp-sidebar-width: 23rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .container {
+    max-width: 112rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .content {
+    max-width: 70rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .content-container {
+    max-width: 64rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside {
+    max-width: 22rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside-container,
+  .VPDoc.VPDoc.VPDoc .aside-curtain {
+    width: 20rem;
+  }
+}
+
+/* 超超宽屏（4K 横向 / 多显示器拼接）：再放宽一档。
+   2208px 的布局带在 3440px 视口下会留 824px 死白区，
+   这里把布局带拉到 160rem (2560px)，正文与大纲同步放大。 */
+@media (min-width: 210rem) {
+  :root {
+    --vp-layout-max-width: 160rem;
+    --vp-sidebar-width: 25rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .container {
+    max-width: 124rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc:not(.has-sidebar) .content {
+    max-width: 76rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .content-container {
+    max-width: 68rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside {
+    max-width: 24rem;
+  }
+
+  .VPDoc.VPDoc.VPDoc .aside-container,
+  .VPDoc.VPDoc.VPDoc .aside-curtain {
+    width: 22rem;
+  }
+}
+
+/* ==========================================================================
+   2. 字号随超宽屏微调
+   --------------------------------------------------------------------------
+   超宽屏通常观看距离更远，但桌面显示器一般 27 寸左右，
+   基础字号保持 16px 即可，只在极宽档位轻微提升正文与标题，
+   避免"小字 + 大空白"的观感。
+
+   导航条不用处理：官方 .VPNavBar .container 已经用
+   `max-width: calc(var(--vp-layout-max-width) - 4rem)`，
+   会跟随 --vp-layout-max-width 一起放大。
+   ========================================================================== */
+
+@media (min-width: 140rem) {
+  .vp-doc {
+    font-size: 17px;
+  }
+
+  .vp-doc h1 {
+    font-size: 2.5rem;
+  }
+
+  .vp-doc h2 {
+    font-size: 1.75rem;
+  }
+}
+
+@media (min-width: 180rem) {
+  .vp-doc {
+    font-size: 18px;
+  }
+}
+
+/* ==========================================================================
+   3. 首页 Hero 扩展
+   --------------------------------------------------------------------------
+   官方 .name / .text 共享字号（60rem 断点起 3.5rem），
+   且 max-width 限在 36rem，超宽屏上会显得偏小且过窄。
+   ========================================================================== */
+
+@media (min-width: 110rem) {
+  .VPHomeHero .name,
+  .VPHomeHero .text {
+    max-width: 46rem;
+    font-size: 4rem;
+  }
+
+  .VPHomeHero .tagline {
+    max-width: 42rem;
+    font-size: 1.375rem;
+  }
+}
+
+@media (min-width: 140rem) {
+  .VPHomeHero .name,
+  .VPHomeHero .text {
+    max-width: 54rem;
+    font-size: 4.5rem;
+  }
+
+  .VPHomeHero .tagline {
+    max-width: 48rem;
+    font-size: 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   4. 特性卡片
+   --------------------------------------------------------------------------
+   官方的 `.items` 是 flex + 百分比宽度，靠 `margin: -0.5rem` 与
+   `.item { padding: 0.5rem }` 互相抵消来实现间距——item 的宽度是
+   100% / 3（grid-3）或 100% / 2，负 margin 保证三等分正好占满 100%。
+
+   **不能用 flex `gap` 放大间距**：gap 是额外占宽的，三个 33.33% 的 item
+   再加两个 gap 就超过 100%，第三个会被挤到下一行，3 列变 2 列。
+   正确做法是同步放大负 margin 与 padding。
+   ========================================================================== */
+
+@media (min-width: 110rem) {
+  /* 官方 .VPFeatures .container 是 max-width: 72rem 固定值，
+     不放开的话卡片整体仍挤在中间，只是列间距变大。 */
+  .VPFeatures.VPFeatures .container {
+    max-width: 84rem;
+  }
+
+  .VPHomeFeatures .items {
+    margin: -0.75rem;
+  }
+
+  .VPHomeFeatures .item {
+    padding: 0.75rem;
+  }
+}
+
+@media (min-width: 140rem) {
+  .VPFeatures.VPFeatures .container {
+    max-width: 96rem;
+  }
+
+  .VPHomeFeatures .items {
+    margin: -1rem;
+  }
+
+  .VPHomeFeatures .item {
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 180rem) {
+  .VPFeatures.VPFeatures .container {
+    max-width: 108rem;
+  }
+}
