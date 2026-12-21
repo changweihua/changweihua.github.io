@@ -63,6 +63,41 @@
   }
 }
 
+/* ---------- 1.5 首页顶部：搜索控件融入导航 ----------
+   首页顶部导航刻意透明（vitepress.ext.scss 关掉了 .VPNavBar.home.top 的玻璃层），
+   周围菜单项都是纯文字，搜索按钮若自带底色 + 边框 + 投影，就是唯一带容器的元素，
+   像贴了张卡片。这里在 top 状态彻底去容器：整组（按钮 + 键帽）透明无边框，
+    hover / 键盘聚焦时才浮起给反馈。滚动后导航恢复玻璃底，搜索按钮也恢复立体。 */
+@media (min-width: 48rem) {
+  .VPNavBar.home.top .VPNavBarSearchButton.VPNavBarSearchButton {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .VPNavBar.home.top .VPNavBarSearchButton.VPNavBarSearchButton .keys {
+    border-color: transparent;
+    opacity: 0.7;
+  }
+
+  .VPNavBar.home.top .VPNavBarSearchButton.VPNavBarSearchButton:hover,
+  .VPNavBar.home.top .VPNavBarSearchButton.VPNavBarSearchButton:focus-visible {
+    background-color: var(--vp-nav-search-bg-color);
+    border-color: color-mix(in srgb, var(--vp-c-divider) 70%, transparent);
+    box-shadow: var(--vp-nav-search-shadow);
+    -webkit-backdrop-filter: blur(10px) saturate(1.6);
+    backdrop-filter: blur(10px) saturate(1.6);
+  }
+
+  .VPNavBar.home.top .VPNavBarSearchButton.VPNavBarSearchButton:hover .keys,
+  .VPNavBar.home.top .VPNavBarSearchButton.VPNavBarSearchButton:focus-visible .keys {
+    border-color: var(--vp-c-divider);
+    opacity: 1;
+  }
+}
+
 /* ---------- 2. 物理感按压 ----------
    按下立即缩小（快速），松手沿过冲曲线回弹（稍慢）。
    回弹过冲来自 cubic-bezier 的 y > 1，不需要 JS。 */
