@@ -19,25 +19,26 @@
 
   // --- 阴历---
   d.lunar.toString() // 二〇二二年六月二十未時
-  ;`${d.lunar}` // 二〇二二年六月二十未時
-  d.lunar.year // 2022
+  // `${d.lunar}` // 二〇二二年六月二十未時
+  // d.lunar.year // 2022
   d.lunar.getYearName() // 二〇二二
-  d.lunar.month // 6 （如果是闰六月会返回106）
+  // d.lunar.month // 6 （如果是闰六月会返回106）
   d.lunar.getMonthName() // 六月
-  d.lunar.day // 20
+  // d.lunar.day // 20
   d.lunar.getDayName() // 二十
-  d.lunar.hour // 7 （返回从0开始算的时辰下标）
+  // d.lunar.hour // 7 （返回从0开始算的时辰下标）
   d.lunar.getHourName() // 未
-  d.lunar.isLeapMonth // --- 八字 ---- // false (是否闰月)
+  // d.lunar.isLeapMonth // false (是否闰月)
 
-  ;`${d.char8}` // 壬寅 丁未 壬申 丁未
+  // --- 八字 ---
+  // `${d.char8}` // 壬寅 丁未 壬申 丁未
   d.char8.year.toString() // 壬寅  （取得年柱）
   d.char8.month.toString() // 丁未  （取得月柱）
   d.char8.day.toString() // 壬申 （取得日柱）
   d.char8.hour.toString() // 丁未  （取得时柱）
   d.char8.year.stem.toString() // 壬 (年柱天干)
   d.char8.year.branch.toString() // 寅  (年柱地支)
-  d.char8.year.branch.hiddenStems // [甲, 丙, 戊]  （地支藏干的天干对象列表，顺序为本气、中气、余气）
+  // d.char8.year.branch.hiddenStems // [甲, 丙, 戊]  （地支藏干的天干对象列表，顺序为本气、中气、余气）
   // ...其它柱类似
 
   // 节气

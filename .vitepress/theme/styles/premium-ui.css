@@ -26,6 +26,8 @@
   --premium-radius-control: 12px;
   --premium-radius-pill: 999px;
   --premium-duration: 0.26s;
+  /* 焦点环颜色：用品牌色的半透明混合，深浅色都可见 */
+  --premium-focus-ring: color-mix(in srgb, var(--vp-c-brand-1) 55%, transparent);
 }
 
 :root.dark {
@@ -188,6 +190,13 @@
     var(--vp-premium-surface-shadow);
 }
 
+/* 静态内容表面：只靠底色和细边分组，没有玻璃高光与投影。
+   Apple Design：材质只给顶层交互控件，纯文本用轻量表面退让。 */
+.premium-static-surface {
+  background-color: var(--premium-surface-bg);
+  border: 1px solid var(--premium-surface-border);
+}
+
 .premium-press {
   transition:
     transform var(--premium-duration) var(--vp-premium-press-ease),
@@ -213,6 +222,17 @@
   transform: none;
 }
 
+/* 键盘焦点：只在 :focus-visible 显示，鼠标点击不打扰。
+   环用 outline 不占布局，形状跟随圆角，不只靠颜色区分。 */
+.premium-press:focus-visible,
+.premium-surface:focus-visible,
+.premium-squircle:focus-visible,
+.premium-squircle--control:focus-visible,
+.premium-squircle--pill:focus-visible {
+  outline: 2px solid var(--premium-focus-ring);
+  outline-offset: 2px;
+}
+
 /* 骨架屏：与真实内容等高、同圆角，杜绝 CLS */
 .premium-skeleton {
   background: var(--vp-c-bg-soft);
@@ -235,5 +255,10 @@
   .premium-press:active {
     transition: none !important;
     transform: none !important;
+  }
+
+  /* 骨架微光和指针跟随在减少动态效果下直接静止，不降级成闪烁 */
+  .c-skeleton-animation {
+    animation: none !important;
   }
 }

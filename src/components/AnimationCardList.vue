@@ -18,7 +18,7 @@ import CEmpty from '@vp/components/CEmpty.vue'
 
 const props = withDefaults(
   defineProps<{
-    items: Array<CardListItem>
+    items?: Array<CardListItem>
   }>(),
   {
     items: () => [],

@@ -1,5 +1,5 @@
 <template>
-  <div class="c-empty" :class="sizeClass">
+  <div class="c-empty" :class="sizeClass" role="status" aria-live="polite">
     <div class="c-empty-image" v-if="!$slots.default">
       <svg class="c-empty-svg" viewBox="0 0 64 41" xmlns="http://www.w3.org/2000/svg">
         <g fill="none" fill-rule="evenodd">
@@ -43,7 +43,7 @@ const sizeClass = computed(() => `c-empty--${props.size}`)
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 0;
+  padding: 2em 0;
   text-align: center;
 }
 
@@ -52,45 +52,46 @@ const sizeClass = computed(() => `c-empty--${props.size}`)
 }
 
 .c-empty-svg {
-  width: 64px;
-  height: 41px;
+  width: 4em;
+  height: 2.56em;
 }
 
 .c-empty--small .c-empty-svg {
-  width: 48px;
-  height: 31px;
+  width: 3em;
+  height: 1.94em;
 }
 
 .c-empty--large .c-empty-svg {
-  width: 96px;
-  height: 61px;
+  width: 6em;
+  height: 3.81em;
 }
 
+/* 空态不是焦点：用语义色弱化，但深浅色都要看得见 */
 .c-empty-ellipse {
-  fill: #f5f5f5;
+  fill: var(--vp-c-bg-soft);
 }
 
 .c-empty-g {
-  fill: #d9d9d9;
+  fill: var(--vp-c-divider);
 }
 
 .c-empty-rect,
 .c-empty-rect-small {
-  fill: #fafafa;
+  fill: var(--vp-c-bg);
 }
 
 .c-empty-description {
-  color: #999;
-  font-size: 14px;
+  color: var(--vp-c-text-2);
+  font-size: 0.875em;
   margin-top: 8px;
 }
 
 .c-empty--small .c-empty-description {
-  font-size: 12px;
+  font-size: 0.75em;
 }
 
 .c-empty--large .c-empty-description {
-  font-size: 16px;
+  font-size: 1em;
 }
 
 .c-empty-footer {

@@ -3,7 +3,7 @@
   <div class="content">
     <ul class="dynamicFiles" v-for="(item, index) in timeAxis" :key="index">
       <li>{{ item.time }}</li>
-      <li class="detail premium-surface premium-squircle--control">{{ item.address }}</li>
+      <li class="detail premium-static-surface premium-squircle--control">{{ item.address }}</li>
     </ul>
   </div>
 </template>

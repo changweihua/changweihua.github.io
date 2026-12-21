@@ -253,8 +253,8 @@ onUnmounted(() => {
     background-position: center;
     background-repeat: no-repeat;
     width: 100%;
-    height: 200px;
-    border-radius: inherit;
+    height: 12.5em;
+    border-radius: var(--card-inner-radius) var(--card-inner-radius) 0 0;
   }
 
   .card__info-hover {
@@ -272,13 +272,19 @@ onUnmounted(() => {
     background-repeat: no-repeat;
     width: 100%;
     position: absolute;
-    height: 200px;
-    border-radius: inherit;
+    height: 12.5em;
+    border-radius: var(--card-inner-radius) var(--card-inner-radius) 0 0;
     top: 0;
   }
 
   .card {
-    height: 350px;
+    /* 同心形状（Apple HIG）：内层半径 = 父级半径 − 边框宽度。
+       父级 premium-squircle = 18px，premium-surface 边框 1px，故内层 17px。
+       固定值内缩，避免 border-radius: inherit 让内层骑到父级边框上。 */
+    --card-radius: var(--premium-radius-card);
+    --card-inner-radius: calc(var(--card-radius) - 1px);
+    /* 灵活原则：用 min-height 而非固定 height，字号放大时内容撑开卡片而不是被裁掉 */
+    min-height: 21.875em;
     width: 100%;
     position: relative;
     overflow: hidden;
@@ -289,30 +295,30 @@ onUnmounted(() => {
   .card__info {
     z-index: 2;
     background-color: var(--premium-surface-bg);
-    border-radius: inherit;
-    padding: 16px 24px 24px 24px;
+    border-radius: 0 0 var(--card-inner-radius) var(--card-inner-radius);
+    padding: 1em 1.5em 1.5em;
   }
 
   .card__category {
     text-transform: uppercase;
-    font-size: 22px;
-    letter-spacing: 2px;
+    font-size: 1.375em;
+    letter-spacing: 0.125em;
     font-weight: 500;
     color: var(--vp-c-brand-text);
   }
 
   .card__title {
-    margin-top: 5px;
-    margin-bottom: 10px;
+    margin-top: 0.3em;
+    margin-bottom: 0.6em;
   }
 
   .card__by {
-    font-size: 18px;
+    font-size: 1.125em;
     font-weight: 500;
   }
 
   .card__author {
-    font-size: 20px;
+    font-size: 1em;
     font-weight: 600;
     text-decoration: none;
     color: var(--vp-c-brand-text);

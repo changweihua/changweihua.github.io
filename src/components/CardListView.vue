@@ -25,7 +25,7 @@
 
   withDefaults(
     defineProps<{
-      items: Array<CardListItem>
+      items?: Array<CardListItem>
     }>(),
     {
       items: () => [],

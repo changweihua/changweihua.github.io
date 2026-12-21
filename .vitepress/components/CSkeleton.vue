@@ -1,16 +1,20 @@
 <template>
-  <div class="c-skeleton" :class="[sizeClass, { 'c-skeleton--round': round, 'c-skeleton--circle': circle }]">
-    <div 
-      v-if="circle" 
-      class="c-skeleton-element c-skeleton-circle premium-skeleton"
-      :style="circleStyle"
-    />
-    <div 
-      v-else 
-      class="c-skeleton-element c-skeleton-rect premium-skeleton"
-      :style="rectStyle"
-    />
-    <div v-if="loading" class="c-skeleton-animation" />
+  <div class="c-skeleton" :class="[sizeClass, { 'c-skeleton--round': round, 'c-skeleton--circle': circle }]" :aria-busy="loading">
+    <!-- loading=false 时收起骨架、渲染真实内容；不再让占位和真实内容并存 -->
+    <slot v-if="!loading" />
+    <template v-else>
+      <div
+        v-if="circle"
+        class="c-skeleton-element c-skeleton-circle premium-skeleton"
+        :style="circleStyle"
+      />
+      <div
+        v-else
+        class="c-skeleton-element c-skeleton-rect premium-skeleton"
+        :style="rectStyle"
+      />
+      <div v-if="animated" class="c-skeleton-animation" />
+    </template>
   </div>
 </template>
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useCountdown } from "../hooks/useCountdown";
-  import { computed, PropType } from "vue";
+  import { computed, ref, PropType } from "vue";
 
   const props = defineProps({
     duration: {
@@ -17,12 +17,20 @@
     }
   })
   const { time, isTiming, start } = useCountdown(props.duration);
+  // 显式三态：校验中不允许重复提交，避免倒计时结束后被连点刷请求
+  const submitting = ref(false);
   const isDisabled = computed(()=>{
-    return props.disabled || isTiming.value;
+    return props.disabled || isTiming.value || submitting.value;
   })
   const handleClick = async () => {
-    const res = await props.validateBeforeSendingCode();
-    res && start();
+    if (submitting.value) return;
+    submitting.value = true;
+    try {
+      const res = await props.validateBeforeSendingCode();
+      res && start();
+    } finally {
+      submitting.value = false;
+    }
   }
 </script>
 
@@ -30,11 +38,12 @@
   <button
     class="premium-surface premium-press premium-squircle--control"
     :disabled="isDisabled"
+    :aria-busy="submitting"
     @click="handleClick"
   >
-    <slot :time="time" :isTiming="isTiming"></slot>
+    <slot :time="time" :isTiming="isTiming" :submitting="submitting"></slot>
     <template v-if="!$slots.default">
-      {{isTiming ? `${time}s 后重试` : "获取验证码"}}
+      {{ submitting ? "发送中…" : isTiming ? `${time}s 后重试` : "获取验证码" }}
     </template>
   </button>
 </template>

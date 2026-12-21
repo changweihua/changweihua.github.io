@@ -1,15 +1,6 @@
 import { defineComponent, computed } from 'vue';
 
 const DEFAULT_AVATAR = '/logo.png';
-const EMPTY_AVATAR = "https://via.placeholder.com/100?text=No+Image";
-
-const nValues = [
-  { n: 0.5, label: "菱形 (n=0.5)" },
-  { n: 1, label: "菱形 (n=1)" },
-  { n: 2, label: "椭圆 (n=2)" },
-  { n: 4, label: "超椭圆 (n=4)" },
-  { n: 10, label: "方圆形 (n=10)" },
-];
 
 interface SuperellipseAvatarProps {
   /**
@@ -78,21 +69,9 @@ export const SuperellipseAvatar = defineComponent({
       return generateSuperellipsePath(a, b, props.n!);
     });
 
-    function generateSuperellipsePath(a, b, n, steps = 64) {
-      const points: string[] = [];
-      for (let i = 0; i <= steps; i++) {
-        const theta = (Math.PI * 2 * i) / steps;
-        const cos = Math.cos(theta);
-        const sin = Math.sin(theta);
-        const x = Math.sign(cos) * Math.pow(Math.abs(cos), 2 / n) * a;
-        const y = Math.sign(sin) * Math.pow(Math.abs(sin), 2 / n) * b;
-        points.push(`${x + a},${y + b}`);
-      }
-      return `M${points.join(" L ")} Z`;
-    }
-
     return () => {
-      const { size, src, n, ...restProps } = props;
+      // `n` 已被 pathData 消费，此处解构仅为防止它作为未知属性透传到 <svg>。
+      const { size, src, n: _n, ...restProps } = props;
 
       return (
         <svg

@@ -116,6 +116,8 @@
 
   onMounted(() => {
     const { yearMap } = data
+    // Object.keys() 每次返回全新数组，原地 sort 无共享状态副作用；toSorted() 兼容性更差。
+    // oxlint-disable-next-line unicorn/no-array-sort
     yearList.value = Object.keys(yearMap).sort((a, b) => parseInt(b) - parseInt(a))
 
     delay(() => {

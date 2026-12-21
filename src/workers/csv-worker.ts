@@ -1,12 +1,14 @@
 // 解析 CSV 的方法
-function parseCSVFile(csvString) {
+export function parseCSVFile(csvString) {
   return new Promise((resolve, reject) => {
-    csvWorker.onmessage = function (event) {
+    csvWorker.addEventListener('message', (event) => {
       resolve(event.data);
-    };
-    csvWorker.onerror = function (error) {
+    });
+    csvWorker.addEventListener('error', (error) => {
       reject(error);
-    };
+    });
+    // Worker.postMessage 签名为 (message, transfer)，无 targetOrigin 参数。
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin
     csvWorker.postMessage({ csvData: csvString });
   });
 }

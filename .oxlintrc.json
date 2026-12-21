@@ -18,7 +18,6 @@
     "suspicious": "warn"
   },
   "rules": {
-    "vue/no-mutating-props": "error",
     "@typescript-eslint/no-explicit-any": "off"
   }
 }

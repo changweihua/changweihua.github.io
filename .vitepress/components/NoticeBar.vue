@@ -1,5 +1,5 @@
 <template>
-    <div class="sound premium-surface flex w-[380px] s:w-[500px] md:w-[900px] lg:w-[1200px]">
+    <div class="sound premium-static-surface flex w-[380px] s:w-[500px] md:w-[900px] lg:w-[1200px]">
         <div class="box">
             <p class="text" id="myParagraph">
                 欢迎来到「CMONO.NET」，一个小小的赞和留言也是博主最大的动力
