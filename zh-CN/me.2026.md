@@ -8,11 +8,11 @@ pageClass: gallery-page-class
 >
 > 2026 笃行。
 
-<div class="bg-mc-rose-445 c-mc-blue-187 border border-mc-neutral-733">
+<div class="bg-mc-rose-445 c-mc-blue-187 border border-mc-neutral-733 rounded-lg">
   Arbitrary depth colors
 </div>
 
-<button class="bg-mc-primary-457 c-white ring ring-mc-brand-630 hover:bg-mc-primary-620">
+<button class="bg-mc-primary-457 c-white ring ring-mc-brand-630 hover:bg-mc-primary-620 rounded-lg">
   Semantic color
 </button>
 
@@ -26,7 +26,7 @@ pageClass: gallery-page-class
 
 <br />
 
-### RFID 项目
+### 行李跟踪项目
 
 - 2026 年 7 月
   - 项目沟通和环境搭建
@@ -42,6 +42,7 @@ pageClass: gallery-page-class
   - 对接和跟进SAAS国产化
 - 2026 年 12 月
   - 跟进SAAS国产化
+  - 修复现场提出的问题，跟进后续维护工作
 
 
 ### 无锡硕放机场安检答题系统 ###
@@ -106,6 +107,9 @@ pageClass: gallery-page-class
 - 2026 年 10 月
   - 搭建 AI 代理，实现请求拦截
 
+- 2026 年 12 月
+  - 持续优化项目
+
 ### TGS-SOLUTION
 
 - 2026 年 3 月
@@ -132,7 +136,7 @@ pageClass: gallery-page-class
 - 2026 年 5 月
   - 与携程对接，实现数据互通
 - 2026 年 11 月
-  - 对接，引入 RSA 的 HS256 的签名认证
+  - 对接旅服平台新证书，引入 RSA 的 HS256 的签名认证
 
 <div class="grid md:grid-cols-2 lg:grid-cols-4 masonry-container">
 
@@ -146,10 +150,9 @@ pageClass: gallery-page-class
 
 </div>
 
-### WorkPulse ##
+### JotMe 记了么 ##
 
 - 基于开源项目，二次开发
-- 深入二次开发
 - 依托AI大模型，持续迭代
 
 ### 无锡硕放机场携带工具审批系统
@@ -184,5 +187,5 @@ pageClass: gallery-page-class
 - 航易行：上海机场、首都机场、三亚机场
 ## Q4
 - 航易行：上海机场、首都机场、三亚机场
-- SAAS：国产化
+- 行李跟踪项目：国产化
 ```

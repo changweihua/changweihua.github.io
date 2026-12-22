@@ -1,5 +1,5 @@
 <template>
-  <article class="card premium-surface premium-squircle premium-press" @mousemove="handleMouseMove" @mouseleave="handleMouseLeave" ref="articleCard"
+  <article class="card premium-surface premium-squircle premium-corner-card premium-press" @mousemove="handleMouseMove" @mouseleave="handleMouseLeave" ref="articleCard"
     @click="handleMouseClick">
     <div class="card__info-hover flex justify-between">
       <m-icon class="item" icon="solar:refresh-bold" :width="20" :height="20" />

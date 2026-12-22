@@ -28,6 +28,10 @@
   --premium-duration: 0.26s;
   /* 焦点环颜色：用品牌色的半透明混合，深浅色都可见 */
   --premium-focus-ring: color-mix(in srgb, var(--vp-c-brand-1) 55%, transparent);
+  /* 卡片角部渐变：右上角最深，向两端渐淡；颜色走品牌 token，深浅色自动适配 */
+  --premium-corner-edge-1: color-mix(in srgb, var(--vp-c-brand-1) 72%, transparent);
+  --premium-corner-edge-2: color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent);
+  --premium-corner-glow: color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent);
 }
 
 :root.dark {
@@ -37,29 +41,27 @@
 
 /* ---------- 1. 连续曲率圆角（squircle） ----------
    corner-shape 改「形状」，border-radius 仍管「大小」。
-   squircle 观感更方，因此半径比原值加大一档。
-   不支持的浏览器整块 @supports 跳过，退回普通圆角，页面不坏。 */
+   圆角尺寸必须写在 @supports 外面：不支持 corner-shape 的浏览器会整块跳过，
+   尺寸写在里面就会退化成直角。按钮统一普通圆角，只有非交互内容容器用 squircle。 */
+
+/* 圆角尺寸：所有浏览器都生效 */
+/* 官方 scoped 样式带 data-v-*，这里用双类名提高特异性 */
+.VPNavBar .VPNavBarSearchButton.VPNavBarSearchButton {
+  border-radius: 12px;
+}
+
+.vp-doc .custom-block {
+  border-radius: 14px;
+}
+
 @supports (corner-shape: squircle) or (corner-shape: superellipse(4)) {
-  /* 官方 scoped 样式带 data-v-*，这里用双类名提高特异性 */
   .VPNavBar .VPNavBarSearchButton.VPNavBarSearchButton {
-    corner-shape: squircle;
-    /* 部分内核把 squircle 当作无效值，superellipse(4) 才是实际生效的等价写法 */
-    corner-shape: superellipse(4);
-    border-radius: 12px;
+    corner-shape: round;
   }
 
-  .VPButton {
-    corner-shape: squircle;
-    /* 部分内核把 squircle 当作无效值，superellipse(4) 才是实际生效的等价写法 */
-    corner-shape: superellipse(4);
-    border-radius: 10px;
-  }
-
+  /* squircle / superellipse(4) 会把 14px 圆角压成视觉方角，提示块统一普通圆角 */
   .vp-doc .custom-block {
-    corner-shape: squircle;
-    /* 部分内核把 squircle 当作无效值，superellipse(4) 才是实际生效的等价写法 */
-    corner-shape: superellipse(4);
-    border-radius: 14px;
+    corner-shape: round;
   }
 }
 
@@ -187,25 +189,35 @@
 
 /* ---------- 5. 组件基础层 ----------
    组件只加类名，不再自带视觉常量。
+   圆角尺寸放 @supports 外面，不支持 corner-shape 的浏览器仍有普通圆角。
    注意：corner-shape 在 Chromium 会把 squircle 算成默认值，
    必须并列 superellipse(4)，@supports 也要用 or 连接。 */
+
+/* 圆角尺寸：按声明顺序，控件类压过卡片类 */
+.premium-squircle {
+  border-radius: var(--premium-radius-card);
+}
+
+/* 控件类统一普通圆角：squircle 会把按钮压成视觉上的方角矩形。
+   只有卡片类 .premium-squircle 保留连续曲率。 */
+.premium-squircle--control {
+  border-radius: var(--premium-radius-control);
+}
+
+.premium-squircle--pill {
+  border-radius: var(--premium-radius-pill);
+}
+
 @supports (corner-shape: squircle) or (corner-shape: superellipse(4)) {
   .premium-squircle {
     corner-shape: squircle;
     corner-shape: superellipse(4);
-    border-radius: var(--premium-radius-card);
   }
 
-  .premium-squircle--control {
-    corner-shape: squircle;
-    corner-shape: superellipse(4);
-    border-radius: var(--premium-radius-control);
-  }
-
+  /* 同时挂了卡片类和控件类时，控件恢复普通圆角 */
+  .premium-squircle--control,
   .premium-squircle--pill {
-    corner-shape: squircle;
-    corner-shape: superellipse(4);
-    border-radius: var(--premium-radius-pill);
+    corner-shape: round;
   }
 }
 
@@ -223,6 +235,61 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     var(--vp-premium-surface-shadow);
+}
+
+/* ---------- 5.5 卡片角部渐变边框 ----------
+   参考：掘金《移动端卡片边框怎么做高级？我用 CSS 实现了设计师的刁钻要求》。
+   右上角 L 形 1px 渐变边框（右 + 上），角落最深、向两端渐淡；
+   配一层柔光。纯 CSS，无图片 / SVG，颜色走品牌 token，深浅色自动适配。
+   --premium-corner-at 可改成 0% 0% / 100% 100% / 0% 100% 换角。 */
+.premium-corner-card {
+  position: relative;
+  isolation: isolate;
+}
+
+/* 柔光：角落渐变 + 模糊，放在边框下层 */
+.premium-corner-card::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  right: 1px;
+  width: 143px;
+  height: 73px;
+  max-width: 60%;
+  border-radius: inherit;
+  background: radial-gradient(80% 80% at 110% 20%, var(--premium-corner-glow) 0%, transparent 100%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+/* 渐变边框：mask 把径向渐变裁成 1px 边框带，圆角处无缝衔接 */
+.premium-corner-card::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--premium-corner-at, 100% 0%),
+    var(--premium-corner-edge-1) 2%,
+    var(--premium-corner-edge-2) 14%,
+    transparent 20%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@supports (corner-shape: squircle) or (corner-shape: superellipse(4)) {
+  .premium-corner-card::before,
+  .premium-corner-card::after {
+    corner-shape: squircle;
+    corner-shape: superellipse(4);
+  }
 }
 
 /* 静态内容表面：只靠底色和细边分组，没有玻璃高光与投影。

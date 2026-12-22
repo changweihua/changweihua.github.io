@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 
 <template>
-    <div class="href-card premium-surface premium-squircle premium-press">
+    <div class="href-card premium-surface premium-squircle premium-corner-card premium-press">
         <a :href="props.url" target="_blank">
             <p class="description">{{ props.title }}<br><span>{{ props.description }}</span></p>
             <div class="logo">

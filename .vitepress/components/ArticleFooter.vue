@@ -1,5 +1,5 @@
 <template>
-  <div class="like-dislike-container premium-surface premium-squircle my-3">
+  <div class="like-dislike-container premium-surface premium-squircle premium-corner-card my-3">
     <div class="text-content flex flex-col items-center justify-center gap-3">
       <DiceBearAvatar
         :seed="route.path"
@@ -163,7 +163,8 @@
     opacity: 0.9;
     padding: 1.5rem;
     font-weight: 600;
-    border-radius: inherit;
+    /* 圆角交给 .premium-squircle 工具类，这里不写 inherit，
+       否则 scoped 选择器会压过工具类，容器退化成直角。 */
     transition: box-shadow 0.26s var(--vp-premium-ease);
     width: 100%;
   }

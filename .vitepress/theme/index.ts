@@ -263,11 +263,6 @@ export default {
       //   h(PlaceHolder, {
       //     name: "sidebar-nav-after",
       //   }),
-      'aside-bottom': () => h(RelatedPosts),
-      // 'aside-bottom': () =>
-      //   h(PlaceHolder, {
-      //     name: 'aside-bottom',
-      //   }),
       // 'aside-outline-before': () =>
       //   h(PlaceHolder, {
       //     name: 'aside-outline-before',
@@ -296,7 +291,7 @@ export default {
       //   }),
 
       'not-found': () => h(ClientOnly, null, () => h(PageLost)),
-      'aside-outline-after': () => h(Llmstxt),
+      'aside-outline-after': () => [h(RelatedPosts), h(Llmstxt)],
       //  Always
       // 在 layout-top 插槽中添加 GitHub Corner
       'layout-top': () =>

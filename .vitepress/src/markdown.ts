@@ -206,6 +206,17 @@ const markdown: MarkdownOptions | undefined = {
     md.renderer.rules.em_open = () => '<em class="italic">'
     md.renderer.rules.em_close = () => '</em>'
 
+    // 站点里的某些 markdown-it 插件会把 `[!IMPORTANT]` 的 `[` 转义成 `\[`，
+    // 导致 VitePress 原生 GitHub Alerts 在 block 阶段匹配失败。
+    // 在 github-alerts 之前把标记还原，其他正文里的转义方括号不受影响。
+    md.core.ruler.before('github-alerts', 'restore-gfm-alert-marker', (state) => {
+      for (const token of state.tokens) {
+        if (token.type === 'inline') {
+          token.content = token.content.replace(/\\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|DANGER|INFO)\]/gi, '[!$1]')
+        }
+      }
+    })
+
     // ========== 6. 文章元数据组件注入 ==========
     md.renderer.rules.heading_close = (tokens, idx, options, env, render) => {
       let htmlResult = render.renderToken(tokens, idx, options)

@@ -5,7 +5,6 @@ import { type Post } from '../../posts.data'
 import { data } from '../../posts.data'
 import { shuffle } from 'lodash-es'
 import CPerformantEllipsis from '../../components/CPerformantEllipsis.vue'
-import CGradientText from '../../components/CGradientText.vue'
 import CSpace from '../../components/CSpace.vue'
 import CSkeleton from '../../components/CSkeleton.vue'
 
@@ -33,8 +32,7 @@ const related = computed<Post[]>(() => {
     <h2>随便看看</h2>
     <ul class="post-list">
       <li v-for="post in related" :key="post.url" class="post-item">
-        <a :href="post.url"><CPerformantEllipsis><CGradientText type="info">{{ post.title
-              }}</CGradientText></CPerformantEllipsis></a>
+        <a :href="post.url"><CPerformantEllipsis>{{ post.title }}</CPerformantEllipsis></a>
       </li>
     </ul>
   </div>
@@ -47,16 +45,21 @@ const related = computed<Post[]>(() => {
 </template>
 
 <style scoped>
+/* 完全照目录（VPDocAsideOutline .content）的结构：
+   整块左侧 1px 分隔线 + 1rem 缩进，标题和列表都在分隔线右侧；
+   标题样式复用 .outline-title，链接颜色/悬停与目录一致。 */
 .related-posts {
-  margin-bottom: 1rem;
-  padding: 0 1rem;
+  margin: 25px 0 5px;
+  padding: 0 0 0 1rem;
+  border-left: 1px solid var(--vp-c-divider);
 }
 
 .related-posts h2 {
-  font-size: 1rem;
-  margin: 0.5rem 0;
-  color: var(--vp-c-text-2);
-  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 2.2857143;
+  margin: 0;
+  color: var(--vp-c-text-1);
+  font-weight: 600;
 }
 
 .post-list {
@@ -65,23 +68,31 @@ const related = computed<Post[]>(() => {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0;
 }
 
 .post-item {
-  font-size: 0.9rem;
-  line-height: 1.4;
+  font-size: 0.8125rem;
+  line-height: 2;
 }
 
 .post-item a {
+  font-size: 0.875rem;
   text-decoration: none;
-  color: var(--vp-c-text-1);
-  transition: color 0.2s;
+  color: var(--vp-c-text-2);
+  transition: color 0.25s;
   display: block;
-  padding: 0.25rem 0;
+  line-height: 32px;
+  padding: 0;
 }
 
 .post-item a:hover {
   color: var(--vp-c-brand-text);
+}
+
+.post-item a :deep(.c-performant-ellipsis) {
+  font-size: 0.875rem;
+  line-height: 32px;
+  font-weight: 400;
 }
 </style>
