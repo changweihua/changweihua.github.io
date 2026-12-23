@@ -1,7 +1,6 @@
 import type { Theme } from 'vitepress'
 import { icons } from '@iconify-json/logos'
 import elkLayouts from '@mermaid-js/layout-elk'
-import zenuml from '@mermaid-js/mermaid-zenuml'
 import BackToTopButton from '@belikellwyd/vitepress-back-to-top-button'
 import { HtmlPreview } from '@belikellwyd/vitepress-html-preview'
 import DemoPreview, { useComponents } from '@vitepress-code-preview/container'
@@ -96,7 +95,7 @@ mermaid.registerIconPacks([
     icons
   }
 ])
-mermaid.registerExternalDiagrams([zenuml])
+// Mermaid 13 已内置 zenuml（@mermaid-js/diagram-zenuml），无需再作为外部图注册。
 mermaid.registerLayoutLoaders(elkLayouts)
 
 import Vue3TouchEvents, { type Vue3TouchEventsOptions } from 'vue3-touch-events'
