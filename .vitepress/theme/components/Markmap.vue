@@ -26,7 +26,7 @@
     if (mm) {
       mm.setTree(root)
     } else {
-      mm = Markmap.create(containerRef.value, root)
+      mm = Markmap.create(containerRef.value, root, { zoom: false, pan: false })
     }
   }
 
