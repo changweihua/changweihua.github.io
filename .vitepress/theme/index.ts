@@ -28,6 +28,8 @@ import MarkdownEChart from '../components/MarkdownEChart.vue'
 import PageLost from '../components/PageLost.vue'
 import ProjectLab from '../components/ProjectLab.vue'
 import SnakeTimeline from '../components/SnakeTimeline.vue'
+import TodayCard from '../components/TodayCard.vue'
+import EggHunter from '../components/EggHunter.vue'
 import RelatedPosts from './components/RelatedPosts.vue'
 import PrevNextByDate from './components/PrevNextByDate.vue'
 import Markmap from './components/Markmap.vue'
@@ -231,6 +233,12 @@ export default {
       //   h(NoticeBar, {
       //     name: "home-features-before",
       //   }),
+      // 今日CMONO卡：日期相关，SSR 与客户端取日可能不一致，包 ClientOnly 消除水合差异
+      'home-features-after': () =>
+        h(ClientOnly, null, {
+          default: () => h(TodayCard),
+          fallback: () => null
+        }),
       // "home-features-after": () =>
       //   h(PlaceHolder, {
       //     name: "home-features-after",
@@ -293,10 +301,12 @@ export default {
       'aside-outline-after': () => [h(RelatedPosts), h(Llmstxt)],
       //  Always
       // 在 layout-top 插槽中添加 GitHub Corner
-      'layout-top': () =>
+      'layout-top': () => [
         h(GitHubCorner, {
           repoUrl: 'https://github.com/changweihua/changweihua.github.io'
-        })
+        }),
+        h(EggHunter)
+      ]
       // 'layout-top': () => [h(PageCursor)],
       // "layout-bottom": () => [h(PageFooter)], //, h(RegisterSW)
       // "nav-bar-title-before": () =>

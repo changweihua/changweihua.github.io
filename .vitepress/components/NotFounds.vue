@@ -31,7 +31,7 @@
       </Svg404>
       <h3>{{ currentPagePath }}</h3>
       <br />
-      <Title class="animate-(ping delay-300 duration-1000)">未寻得</Title>
+      <Title class="animate-(ping delay-300 duration-1000)" @click="onTitleClick">未寻得</Title>
       <Subtitle>
         <div class="dark: dark:border-gray-500 transition-colors">
           <p class="dark:text-gray-300">
@@ -48,6 +48,9 @@
       >
         返回首页
       </Button>
+      <template v-if="planeFlying">
+        <FlyingPlane v-for="n in 3" :key="n" :style="{ top: `${20 + n * 60}px`, animationDelay: `${n * 0.4}s` }" />
+      </template>
     </Content>
   </Container>
   </ClientOnly>
@@ -57,6 +60,29 @@
 import { styled, keyframes } from "@vue-styled-components/core";
 import { useData } from "vitepress";
 import { onMounted, nextTick, ref, watch, reactive, computed } from "vue";
+import FlyingPlane from "../../src/components/FlyingPlane.vue";
+import { activateEgg } from "../theme/eggs";
+
+// 彩蛋：连点「未寻得」三次 → 起飞
+const planeFlying = ref(false);
+let titleClicks = 0;
+let titleClickTimer: ReturnType<typeof setTimeout> | null = null;
+
+function onTitleClick() {
+  titleClicks += 1;
+  if (titleClickTimer) clearTimeout(titleClickTimer);
+  titleClickTimer = setTimeout(() => {
+    titleClicks = 0;
+  }, 1400);
+  if (titleClicks >= 3) {
+    titleClicks = 0;
+    planeFlying.value = true;
+    activateEgg("plane");
+    setTimeout(() => {
+      planeFlying.value = false;
+    }, 6000);
+  }
+}
 
 const { isDark, page } = useData();
 const currentPagePath = computed(() =>
