@@ -65,7 +65,7 @@ jobs:
       # 本地用 npm install-scripts approve ttf2woff2 写入 package.json 的 allowScripts 并提交；
       # 不要在 CI 里用 --allow-scripts，项目内使用会报 EALLOWSCRIPTS。
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci --no-audit --no-fund
 
       # 4. 验证依赖安装
       # 补充：npm 12 才会强制 allowScripts，低于 12 会让放行名单失效，直接失败。
@@ -88,35 +88,11 @@ jobs:
         run: rm -rf .vitepress/.temp .vitepress/dist node_modules/.vite
 
       # 6. 构建文档
-      # 关键：加入 --no-experimental-async-hooks 规避 Node 24 + Rolldown 的 async_hooks 崩溃
-      # 并加入退出码容错：只要 dist 中有 index.html，即使进程退出码异常也视为成功
-      # 补充：原 env 里只写了 max-old-space-size，没写注释里的 flag。
-      # 补充：该 flag 在部分 Node 版本上不被支持，改为运行时探测后再追加，避免直接把构建搞挂。
+      # 构建非零退出直接失败（GitHub Actions bash 默认带 -e），不再允许残缺产物进入部署流程。
       - name: Build docs
-        run: |
-          if node --no-experimental-async-hooks -e '' >/dev/null 2>&1; then
-            echo "✅ 当前 Node 支持 --no-experimental-async-hooks，已追加"
-            export NODE_OPTIONS="$NODE_OPTIONS --no-experimental-async-hooks"
-          else
-            echo "ℹ️ 当前 Node 不支持 --no-experimental-async-hooks，跳过"
-          fi
-
-          set +e
-          npm run docs:build
-          EXIT_CODE=$?
-          set -e
-
-          if [ -f ".vitepress/dist/index.html" ]; then
-            if [ $EXIT_CODE -ne 0 ]; then
-              echo "⚠️ 构建进程退出码为 $EXIT_CODE，但产物已生成，继续后续流程"
-            fi
-            exit 0
-          else
-            echo "❌ 构建失败：未找到 .vitepress/dist/index.html (退出码 $EXIT_CODE)"
-            exit $EXIT_CODE
-          fi
+        run: npm run docs:build
         env:
-          NODE_OPTIONS: '--max-old-space-size=10240'
+          NODE_OPTIONS: '--max-old-space-size=8192'
           NODE_ENV: production
 
       # 7. 生成部署信息文件（可选，无需可删除整个步骤）
@@ -128,22 +104,38 @@ jobs:
           echo "Branch: ${{ github.ref_name }}" >> .vitepress/dist/deployment-info.txt
           echo "Workflow: ${{ github.workflow }}" >> .vitepress/dist/deployment-info.txt
 
-      # 8. 验证构建输出
+      # 8. 验证构建输出（完整性 + GitHub Pages 1GB 站点上限 / 100MB 单文件上限）
       - name: Verify build output
         run: |
-          if [ -d ".vitepress/dist" ]; then
-            echo "✅ 构建成功！输出目录: .vitepress/dist"
-            echo "总文件数: $(find .vitepress/dist -type f | wc -l)"
-          else
-            echo "❌ 构建失败: .vitepress/dist 目录不存在"
+          set -euo pipefail
+          for f in .vitepress/dist/index.html .vitepress/dist/zh-CN/index.html; do
+            if [ ! -s "$f" ]; then
+              echo "❌ 缺少关键页面: $f"
+              exit 1
+            fi
+          done
+          ASSET_JS_COUNT=$(find .vitepress/dist/assets -maxdepth 1 -name "*.js" -type f 2>/dev/null | wc -l)
+          HTML_COUNT=$(find .vitepress/dist -name "*.html" -type f | wc -l)
+          TOTAL_BYTES=$(du -sb .vitepress/dist | cut -f1)
+          echo "JS assets: $ASSET_JS_COUNT, HTML pages: $HTML_COUNT, total size: $((TOTAL_BYTES / 1024 / 1024)) MB"
+          if [ "$ASSET_JS_COUNT" -lt 1 ] || [ "$HTML_COUNT" -lt 100 ]; then
+            echo "❌ 产物不完整（JS 或 HTML 数量异常），拒绝发布"
             exit 1
           fi
+          if [ "$TOTAL_BYTES" -gt 900000000 ]; then
+            echo "❌ 站点总大小超过 900MB 安全阈值（GitHub Pages 上限 1GB）"
+            exit 1
+          fi
+          OVERSIZED=$(find .vitepress/dist -type f -size +95M)
+          if [ -n "$OVERSIZED" ]; then
+            echo "❌ 存在超过 95MB 的单文件（GitHub Pages 单文件上限 100MB）: $OVERSIZED"
+            exit 1
+          fi
+          echo "✅ 构建产物校验通过"
 
-      # 9. 直接上传 Pages artifact
-      # 不要先传 documentation 再在 deploy 作业里下载/重传：upload-pages-artifact
-      # 与 deploy-pages 相隔不到 1 秒时，后者偶发查不到刚上传的 artifact
-      # （actions/deploy-pages#451）。放在 build 作业可天然拉开时间差。
+      # 9. 直接上传 Pages artifact（仅非 PR 事件上传，PR 只做构建校验）
       - name: Upload to Pages
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           name: pages-${{ github.run_id }}-${{ github.run_attempt }}
@@ -156,6 +148,7 @@ jobs:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
     needs: build
+    if: success() && github.event_name != 'pull_request'
 
     environment:
       name: github-pages
@@ -239,7 +232,7 @@ jobs:
     name: 📢 Send Deployment Notification
     runs-on: ubuntu-latest
     needs: [deploy]
-    if: always()
+    if: always() && github.event_name != 'pull_request'
 
     steps:
       - name: Prepare notification data
