@@ -1,6 +1,8 @@
+// 兼容保留的旧脚本（无 npm script 引用）；非宽度的全尺寸格式生成请优先使用 npm run image:build
 import fs from 'fs/promises'
 import path from 'path'
 import sharp from 'sharp'
+import { getAvifOptions, resolveCanonicalSource } from './image-format-config'
 
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 
@@ -13,10 +15,17 @@ async function processImage(filePath: string): Promise<void> {
     return
   }
 
-  // 2. 对于.webp文件，只生成.avif格式（如果需要）
-  const isWebpInput = ext === '.webp'
   const dir = path.dirname(filePath)
   const name = path.basename(filePath, ext)
+  // 跳过 -400w 等宽度变体和「已有 jpg/png 原图的派生 webp」，避免有损 WebP 二次转码 AVIF
+  if (/-\d+w$/.test(name)) return
+  const canonical = resolveCanonicalSource(dir, name)
+  if (ext === '.webp' && canonical && path.resolve(canonical) !== path.resolve(filePath)) {
+    return
+  }
+
+  // 2. 对于.webp文件，只生成.avif格式（如果需要）
+  const isWebpInput = ext === '.webp'
   const baseName = path.join(dir, name)
 
   try {
@@ -43,7 +52,7 @@ async function processImage(filePath: string): Promise<void> {
         }
 
         if (shouldGenerateWebp) {
-          await image.clone().webp({ quality: 80, effort: 6 }).toFile(webpPath)
+          await image.clone().rotate().webp({ quality: 80, effort: 6 }).toFile(webpPath)
           console.log(`  ✅ 生成: ${path.basename(webpPath)}`)
         }
       } catch (err: any) {
@@ -67,7 +76,7 @@ async function processImage(filePath: string): Promise<void> {
       }
 
       if (shouldGenerateAvif) {
-        await image.clone().avif({ quality: 70, effort: 6 }).toFile(avifPath)
+        await image.clone().rotate().avif(getAvifOptions(ext)).toFile(avifPath)
         console.log(`  ✅ 生成: ${path.basename(avifPath)}`)
       }
     } catch (err: any) {

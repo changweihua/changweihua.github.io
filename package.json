@@ -32,6 +32,7 @@
     "deploy:win": "cmd /c scripts/autoDeploy.bat",
     "image:build": "tsx scripts/optimize-images.ts",
     "image:convert": "tsx scripts/image-converter.ts",
+    "image:avif:rebuild": "tsx scripts/regenerate-avif.ts",
     "font:prepare": "tsx scripts/font_extractor.ts",
     "font:build": "npx font-spider fonts-spider/index.html --no-backup && tsx scripts/font_move.ts",
     "font:test": "node --disable-warning=ExperimentalWarning --env-file .env scripts/env-test.ts",

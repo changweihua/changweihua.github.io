@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { createHash } from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { getAvifOptions, IMAGE_ENCODER_VERSION, dedupeCanonicalSources } from './image-format-config';
 
 const execFileAsync = promisify(execFile);
 
@@ -44,14 +45,10 @@ const FORMAT_EXTS: Record<string, string> = {
   original: '',
 };
 
+const FORCE = process.argv.includes('--force');
+
 // ==================== 工具函数 ====================
-const existsCache = new Map<string, boolean>();
-const fileExists = (p: string): boolean => {
-  if (existsCache.has(p)) return existsCache.get(p)!;
-  const ok = existsSync(p);
-  existsCache.set(p, ok);
-  return ok;
-};
+const fileExists = (p: string): boolean => existsSync(p);
 
 const fileHash = async (filePath: string): Promise<string> => {
   const buffer = await fs.readFile(filePath);
@@ -80,7 +77,8 @@ const findImages = async (dir: string): Promise<string[]> => {
       images.push(fullPath);
     }
   }
-  return images;
+  // 按「目录 + 主文件名」去重：优先 png/jpg 原图，避免 foo.webp 派生图与 foo.jpg 争抢覆盖同名 .avif
+  return dedupeCanonicalSources(images);
 };
 
 const getOutputPath = (base: string, width: number, format: string, origExt?: string): string => {
@@ -98,10 +96,10 @@ async function generateSharpFormat(
   effort?: number
 ): Promise<boolean> {
   try {
-    const pipeline = sharp(input).resize(width, null, { withoutEnlargement: true });
+    const pipeline = sharp(input).rotate().resize(width, null, { withoutEnlargement: true });
     switch (format) {
       case 'webp': await pipeline.webp({ quality, effort: effort ?? 4 }).toFile(output); break;
-      case 'avif': await pipeline.avif({ quality, effort: effort ?? 4 }).toFile(output); break;
+      case 'avif': await pipeline.avif(getAvifOptions(path.extname(input))).toFile(output); break;
       case 'jpeg': await pipeline.jpeg({ quality }).toFile(output); break;
       case 'png': await pipeline.png({ quality }).toFile(output); break;
     }
@@ -212,9 +210,9 @@ async function processImage(filePath: string, cache: any): Promise<boolean> {
     const { mtimeMs, size } = stat;
     const metadata = await sharp(filePath).metadata();
 
-    // 缓存快速跳过
+    // 缓存快速跳过（编码参数版本或源图变更、或 --force 时不跳过）
     const cached = cache[filePath];
-    if (cached && cached.mtimeMs === mtimeMs && cached.size === size) {
+    if (!FORCE && cached && cached.encoderVersion === IMAGE_ENCODER_VERSION && cached.mtimeMs === mtimeMs && cached.size === size) {
       const ok = WIDTHS.every((w: number) => {
         const wc = cached.widths?.find((c: any) => c.width === w);
         if (!wc) return false;
@@ -301,7 +299,7 @@ async function processImage(filePath: string, cache: any): Promise<boolean> {
       widthsData.push({ width: w, generated: gen });
     }
 
-    cache[filePath] = { hash, mtimeMs, size, widths: widthsData };
+    cache[filePath] = { hash, mtimeMs, size, encoderVersion: IMAGE_ENCODER_VERSION, widths: widthsData };
     return changed;
   } catch (e) {
     console.error(`❌ 处理失败 ${path.basename(filePath)}:`, (e as Error).message);
@@ -318,7 +316,11 @@ async function runWithConcurrency(items: string[], handler: (item: string) => Pr
     while (queue.length > 0) {
       const item = queue.shift()!;
       try {
-        (await handler(item)) ? done++ : skip++;
+        if (await handler(item)) {
+          done++;
+        } else {
+          skip++;
+        }
       } catch (e) { errors.push(`${e}`); }
     }
   };

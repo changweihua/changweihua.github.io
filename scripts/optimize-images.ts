@@ -4,6 +4,7 @@ import sharp from 'sharp'
 import { createHash } from 'crypto'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
+import { getAvifOptions, IMAGE_ENCODER_VERSION } from './image-format-config'
 
 // 工具函数：将execFile转换为Promise形式
 const execFileAsync = promisify(execFile)
@@ -22,6 +23,7 @@ interface ImageCacheEntry {
   }
   timestamp: number
   size: number
+  encoderVersion?: string
   dimensions?: {
     width: number
     height: number
@@ -53,6 +55,7 @@ const FORMAT_CONFIG = {
 
 // 支持的输入格式
 const SUPPORTED_INPUT_FORMATS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff', '.webp'] as const
+const FORCE = process.argv.includes('--force')
 
 /**
  * 计算文件哈希值
@@ -237,9 +240,9 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
   // 定义我们生成的目标格式（不作为输入）
   const TARGET_FORMATS = ['.avif', '.webp']
 
-  // 如果文件不是源格式，或者已经是目标格式，则跳过
-  if (!SOURCE_FORMATS.includes(ext) || TARGET_FORMATS.includes(ext)) {
-    console.log(`⏭️ 跳过（非源文件或已是目标格式）: ${path.basename(filePath)}`)
+  // 如果文件不是源格式，或者已经是目标格式/宽度变体，则跳过
+  const baseWithoutExt = path.basename(filePath, ext)
+  if (!SOURCE_FORMATS.includes(ext) || TARGET_FORMATS.includes(ext) || /-\d+w$/.test(baseWithoutExt)) {
     return false
   }
 
@@ -263,7 +266,7 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
     const cacheEntry = cache[filePath]
     let needsProcessing = true
 
-    if (cacheEntry) {
+    if (cacheEntry && !FORCE && cacheEntry.encoderVersion === IMAGE_ENCODER_VERSION) {
       // 检查文件是否已更改
       const isChanged = cacheEntry.hash !== fileHash
 
@@ -301,7 +304,7 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
     if (!isWebpInput) {
       const webpPath = `${baseName}.webp`
       try {
-        await image.clone().webp(FORMAT_CONFIG.webp).toFile(webpPath)
+        await image.clone().rotate().webp(FORMAT_CONFIG.webp).toFile(webpPath)
 
         const webpStats = await fs.stat(webpPath)
         console.log(
@@ -316,7 +319,7 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
     // 2. 处理AVIF格式
     const avifPath = `${baseName}.avif`
     try {
-      await image.clone().avif(FORMAT_CONFIG.avif).toFile(avifPath)
+      await image.clone().rotate().avif(getAvifOptions(ext)).toFile(avifPath)
 
       const avifStats = await fs.stat(avifPath)
       console.log(`  ✅ AVIF: ${path.basename(avifPath)} (${Math.round(avifStats.size / 1024)}KB)`)
@@ -331,6 +334,7 @@ async function processImage(filePath: string, cache: ImageCache): Promise<boolea
       formats,
       timestamp: modifiedTime,
       size: fileSize,
+      encoderVersion: IMAGE_ENCODER_VERSION,
       dimensions:
         metadata.width && metadata.height
           ? {
@@ -365,8 +369,9 @@ async function findImages(dir: string): Promise<string[]> {
     } else if (file.isFile()) {
       const ext = path.extname(file.name).toLowerCase()
       const SOURCE_FORMATS = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.tiff']
-      if (SOURCE_FORMATS.includes(ext)) {
-        // 只添加源格式文件
+      const stem = path.basename(entry.name, ext)
+      if (SOURCE_FORMATS.includes(ext) && !/-\d+w$/.test(stem)) {
+        // 只添加源格式文件（排除 -400w 等宽度变体）
         images.push(fullPath)
       }
     }
