@@ -174,42 +174,63 @@ function drawPass(ctx: CanvasRenderingContext2D, W: number, H: number) {
 
   const stubW = 340
   const splitX = W - stubW
+  const brand2 = token('--vp-c-brand-2') || brand
 
-  // 卡底 + 顶部品牌色条
-  ctx.fillStyle = bg
+  // 卡底（浅纸色，与挖孔露出的页面背景色拉开对比）
+  ctx.fillStyle = soft
   roundRect(ctx, 4, 4, W - 8, H - 8, 28)
   ctx.fill()
+
+  // 内部装饰统一限制在圆角裁剪区内，避免直角溢出圆角
   ctx.save()
-  ctx.clip()
-  ctx.fillStyle = brand
-  ctx.fillRect(4, 4, W - 8, 10)
-  ctx.restore()
-  ctx.strokeStyle = divider
-  ctx.lineWidth = 2
   roundRect(ctx, 4, 4, W - 8, H - 8, 28)
-  ctx.stroke()
+  ctx.clip()
+  const topGrad = ctx.createLinearGradient(4, 0, W - 4, 0)
+  topGrad.addColorStop(0, brand)
+  topGrad.addColorStop(1, brand2)
+  ctx.fillStyle = topGrad
+  ctx.fillRect(4, 4, W - 8, 10)
 
   // 存根淡底
-  ctx.fillStyle = soft
-  ctx.fillRect(splitX, 14, stubW - 12, H - 28)
+  ctx.globalAlpha = 0.28
+  ctx.fillStyle = divider
+  ctx.fillRect(splitX, 14, stubW - 14, H - 28)
+  ctx.globalAlpha = 1
+  ctx.restore()
 
   // 主区 / 存根 撕线
   ctx.setLineDash([8, 8])
   ctx.strokeStyle = divider
   ctx.lineWidth = 2
   ctx.beginPath()
-  ctx.moveTo(splitX, 32)
-  ctx.lineTo(splitX, H - 32)
+  ctx.moveTo(splitX, 28)
+  ctx.lineTo(splitX, H - 28)
   ctx.stroke()
   ctx.setLineDash([])
 
-  // 票根半圆缺口
-  ctx.fillStyle = bg
-  for (const cy of [16, H - 16]) {
+  // 外框描边（随后被挖孔截断）
+  ctx.strokeStyle = divider
+  ctx.lineWidth = 2
+  roundRect(ctx, 4, 4, W - 8, H - 8, 28)
+  ctx.stroke()
+
+  // 票根挖孔：圆心骑在卡片上下外边缘上，填页面背景色，只描内凹半圆弧
+  const rHole = 16
+  for (const top of [true, false]) {
+    const cy = top ? 4 : H - 4
     ctx.beginPath()
-    ctx.arc(splitX, cy, 16, 0, Math.PI * 2)
+    ctx.arc(splitX, cy, rHole, 0, Math.PI * 2)
+    ctx.fillStyle = bg
     ctx.fill()
+
+    ctx.beginPath()
+    if (top) {
+      ctx.arc(splitX, cy, rHole, 0, Math.PI, false)
+    } else {
+      ctx.arc(splitX, cy, rHole, Math.PI, Math.PI * 2, false)
+    }
     ctx.strokeStyle = divider
+    ctx.lineWidth = 2
     ctx.stroke()
   }
 
@@ -312,7 +333,7 @@ async function exportPng() {
   exporting.value = true
   try {
     const W = 1400
-    const H = 540
+    const H = 520
     const canvas = document.createElement('canvas')
     canvas.width = W
     canvas.height = H
@@ -341,7 +362,7 @@ async function exportPng() {
   position: relative;
   display: flex;
   margin: 24px 0;
-  background: var(--vp-c-bg);
+  background: var(--vp-c-bg-soft);
   border: 1px solid var(--premium-surface-border);
   border-radius: var(--premium-radius-card);
   box-shadow: var(--vp-premium-surface-shadow);
@@ -544,28 +565,29 @@ async function exportPng() {
   display: flex;
   width: 232px;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--vp-c-bg-soft) 85%, transparent);
+  background: color-mix(in srgb, var(--vp-c-divider) 26%, var(--vp-c-bg-soft));
   border-left: 1px dashed var(--vp-c-divider);
 
   &::before,
   &::after {
     content: '';
     position: absolute;
-    left: -11px;
+    left: -10px;
     z-index: 1;
     width: 20px;
     height: 20px;
     background: var(--vp-c-bg);
-    border: 1px solid var(--premium-surface-border);
+    border: none;
     border-radius: 50%;
+    box-shadow: inset 0 0 3px 1px rgba(0, 0, 0, 0.12);
   }
 
   &::before {
-    top: -11px;
+    top: -10px;
   }
 
   &::after {
-    bottom: -11px;
+    bottom: -10px;
   }
 }
 
