@@ -236,9 +236,11 @@ function drawPass(ctx: CanvasRenderingContext2D, W: number, H: number) {
   for (const h of holes) {
     ctx.beginPath()
     ctx.arc(splitX, h.cy, rHole, h.start, h.end, false)
-    ctx.strokeStyle = divider
+    ctx.globalAlpha = 0.5
+    ctx.strokeStyle = text2
     ctx.lineWidth = 2
     ctx.stroke()
+    ctx.globalAlpha = 1
   }
   ctx.restore()
 
@@ -370,7 +372,7 @@ async function exportPng() {
   position: relative;
   display: flex;
   margin: 24px 0;
-  background: var(--vp-c-bg-soft);
+  background: color-mix(in srgb, var(--vp-c-bg) 91%, var(--vp-c-text-1));
   border: 1px solid var(--premium-surface-border);
   border-radius: var(--premium-radius-card);
   box-shadow: var(--vp-premium-surface-shadow);
@@ -385,6 +387,7 @@ async function exportPng() {
     top: 0;
     left: 0;
     right: 0;
+    z-index: 1;
     height: 4px;
     background: linear-gradient(90deg, var(--vp-c-brand-1), var(--vp-c-brand-2));
   }
@@ -573,28 +576,28 @@ async function exportPng() {
   display: flex;
   width: 232px;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--vp-c-divider) 26%, var(--vp-c-bg-soft));
+  background: color-mix(in srgb, var(--vp-c-bg) 86%, var(--vp-c-text-1));
   border-left: 1px dashed var(--vp-c-divider);
 
   &::before,
   &::after {
     content: '';
     position: absolute;
-    left: -10px;
-    z-index: 1;
-    width: 20px;
-    height: 20px;
+    left: -12px;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
     background: var(--vp-c-bg);
-    border: 1px solid var(--vp-c-divider);
+    border: 1px solid color-mix(in srgb, var(--vp-c-text-2) 28%, transparent);
     border-radius: 50%;
   }
 
   &::before {
-    top: -10px;
+    top: -12px;
   }
 
   &::after {
-    bottom: -10px;
+    bottom: -12px;
   }
 }
 
@@ -732,16 +735,16 @@ async function exportPng() {
 
     &::before,
     &::after {
-      top: -11px;
+      top: -12px;
     }
 
     &::before {
-      left: -11px;
+      left: -12px;
     }
 
     &::after {
       left: auto;
-      right: -11px;
+      right: -12px;
     }
   }
 
