@@ -1,68 +1,31 @@
 // .vitepress/config.ts
 import type { HeadConfig, UserConfig } from 'vitepress'
-import type { FileInfo } from 'vitepress-plugin-auto-frontmatter'
 import { fileURLToPath } from 'node:url'
-import AutoFrontmatter from 'vitepress-plugin-auto-frontmatter'
 import { groupIconVitePlugin } from 'vitepress-plugin-group-icons'
 import MdH1 from 'vitepress-plugin-md-h1'
 import { RssPlugin } from 'vitepress-plugin-rss'
-import { withMermaid } from 'vitepress-plugin-mermaid'
 import llmstxtPlugin from 'vitepress-plugin-llmstxt'
 
-// 你的站点子配置
+// 子配置
 import { docsConfig } from './src/docs.ts'
 import { head } from './src/head.ts'
 import { markdown } from './src/markdown.ts'
 import { RSS } from './src/rss.ts'
 import { themeConfig } from './src/theme.ts'
-import { lightMermaidConfig } from './theme/mermaid-theme.ts'
 import { handleHeadMeta } from './utils/handleHeadMeta.ts'
 import { aliasLangPlugin } from './plugins/aliasLangPlugin.ts'
 
 const customElements = ['mjx-container', 'mjx-assistive-mml', 'math', 'hover-tilt', 'my-button', 'm-hero-logo']
 
-/**
- * 创建 permalink 永久链接
- */
-function createPermalink() {
-  return {
-    permalink: `/pages/${(Math.random() + Math.random()).toString(16).slice(2, 8)}`
-  }
-}
-
-/**
- * 创建 categories 分类列表
- */
-function createCategory(fileInfo: FileInfo) {
-  const relativePathArr = fileInfo.relativePath.split('/')
-  const categories: string[] = []
-  relativePathArr.forEach((filename, index) => {
-    if (index !== relativePathArr.length - 1) categories.push(filename)
-  })
-  return { categories: categories.length ? categories : [''] }
-}
-
-const vitePressOptions: UserConfig = {
+export default {
   ...docsConfig,
   head,
   themeConfig,
   markdown,
   sitemap: {
     hostname: 'https://changweihua.github.io',
-    lastmodDateOnly: false,
-    transformItems: (items) => {
-      items.push({
-        url: '/extra-page',
-        changefreq: 'monthly',
-        priority: 0.8
-      })
-      return items
-    }
+    lastmodDateOnly: false
   },
-  rewrites: {
-    '^/index.md': '/zh-CN/index.md'
-  },
-  ignoreDeadLinks: true,
   async transformHead(context): Promise<HeadConfig[]> {
     return handleHeadMeta(context)
   },
@@ -74,46 +37,31 @@ const vitePressOptions: UserConfig = {
     if (relativePath.includes('blog')) {
       pageData.titleTemplate = ':title | Blog'
     }
-    const head = (pageData.frontmatter.head ??= [])
+    // 纯内存派生 categories：不回写 md 文件、不使用随机 permalink、构建结果完全确定
+    if (!pageData.frontmatter.categories) {
+      const dirs = relativePath.split('/').slice(0, -1).filter(Boolean)
+      if (dirs.length) pageData.frontmatter.categories = dirs
+    }
+    const pageHead = (pageData.frontmatter.head ??= [])
     const inject_content = pageData.frontmatter.inject_content
     if (inject_content && Array.isArray(inject_content)) {
       inject_content.forEach((item) => {
         const { type, contribution, content } = item
         const headEntry = [type, contribution || {}, content || ''].filter(Boolean)
-        head.push(headEntry as HeadConfig)
+        pageHead.push(headEntry as HeadConfig)
       })
       delete pageData.frontmatter.inject_content
     }
-  }
-}
-
-export default withMermaid({
-  mermaid: {
-    look: 'handDrawn',
-    handDrawnSeed: 2,
-    startOnLoad: false,
-    layout: 'elk',
-    ...lightMermaidConfig,
-    securityLevel: 'loose',
-    flowchart: { curve: 'basis' },
-    logLevel: 'error',
-    suppressErrorRendering: true
   },
-  mermaidPlugin: {
-    class: 'mermaid styled-mermaid'
-  },
-  // ============== 原 vite.config.ts 中的构建配置移回此处 ==============
   vite: {
     optimizeDeps: {
       exclude: ['vitest']
     },
-    // 忽略测试文件
     server: {
       watch: {
         ignored: ['**/__test__/**']
       }
     },
-    // 原有 VitePress 专属插件（保持不变）
     plugins: [
       aliasLangPlugin({
         gitignore: 'txt'
@@ -121,7 +69,6 @@ export default withMermaid({
       groupIconVitePlugin({
         customIcon: {
           ae: 'logos:adobe-after-effects'
-          // ... 保持你的图标映射不变 ...
         }
       }),
       MdH1({
@@ -131,145 +78,33 @@ export default withMermaid({
           if (id.includes('/me.')) return false
         }
       }),
-      AutoFrontmatter({
-        pattern: '**/*.md',
-        exclude: { tag: true },
-        include: { tag: true },
-        transform: (frontmatter, fileInfo) => {
-          let transformResult = {}
-          if (!frontmatter.permalink) {
-            transformResult = { ...frontmatter, ...createPermalink() }
-          }
-          if (!frontmatter.categories) {
-            transformResult = {
-              ...frontmatter,
-              ...createCategory(fileInfo)
-            }
-          }
-          return Object.keys(transformResult).length ? transformResult : undefined
-        }
-      }),
       RssPlugin(RSS),
-      llmstxtPlugin()
+      llmstxtPlugin({
+        // 插件默认在 config.ignore 为空时不设置任何 ignore，会把 node_modules 里数千个 md 全量渲染成 excerpt，导致 dev/build 卡死与内存暴涨
+        ignore: [
+          '**/node_modules/**',
+          '**/.vitepress/**',
+          '**/.workbuddy/**',
+          '**/.github/**',
+          '**/public/**',
+          '**/dist*/**',
+          '**/scripts/**',
+          '**/plugins/**',
+          '**/src/**',
+          '**/typings/**',
+          '**/utils/**',
+          '**/deploy/**',
+          '**/mock/**',
+          '**/fake/**'
+        ]
+      })
     ],
-
-    // 以下是从 vite.config.ts 迁移回来的构建配置
     build: {
       sourcemap: false,
       chunkSizeWarningLimit: 1000,
-      cssMinify: 'lightningcss',
-      rolldownOptions: {
-        output: {
-          codeSplitting: {
-            groups: [
-              // =============================================
-              // 1. 可视化 & 图表库 (体积巨大，独立拆分)
-              // =============================================
-              {
-                name: 'vendor-echarts',
-                test: (id) => id.includes('/node_modules/echarts/')
-              },
-              {
-                name: 'vendor-three',
-                test: (id) => id.includes('/node_modules/three/')
-              },
-              {
-                name: 'vendor-mermaid',
-                test: (id) => id.includes('/node_modules/mermaid/') || id.includes('/node_modules/@mermaid-js/')
-              },
-
-              // =============================================
-              // 3. 动画库 (lottie, gsap, animejs 等)
-              // =============================================
-              {
-                name: 'vendor-animation',
-                test: (id) =>
-                  id.includes('/node_modules/lottie-web/') ||
-                  id.includes('/node_modules/gsap/') ||
-                  id.includes('/node_modules/animejs/')
-              },
-
-              // =============================================
-              // 4. 思维导图 markmap (体积较大)
-              // =============================================
-              {
-                name: 'vendor-markmap',
-                test: (id) => id.includes('/node_modules/@markmap/')
-              },
-
-              // =============================================
-              // 5. 图标库 (Iconify 包含大量图标数据)
-              // =============================================
-              {
-                name: 'vendor-icons',
-                test: (id) => id.includes('/node_modules/@iconify/')
-              },
-
-              // =============================================
-              // 6. 数学公式 (MathJax, markdown-it-mathjax3)
-              // =============================================
-              {
-                name: 'vendor-math',
-                test: (id) =>
-                  id.includes('/node_modules/mathjax/') ||
-                  id.includes('/node_modules/markdown-it-mathjax3') ||
-                  id.includes('/node_modules/markdown-it-mathjax3-pro')
-              },
-
-              // =============================================
-              // 7. 搜索 (Pagefind)
-              // =============================================
-              {
-                name: 'vendor-search',
-                test: (id) =>
-                  id.includes('/node_modules/pagefind/') || id.includes('/node_modules/vitepress-plugin-pagefind/')
-              },
-
-              // =============================================
-              // 8. 实用工具库 (lodash, date-fns, crypto-js 等)
-              // =============================================
-              {
-                name: 'vendor-utils',
-                test: (id) =>
-                  id.includes('/node_modules/lodash-es/') ||
-                  id.includes('/node_modules/date-fns/') ||
-                  id.includes('/node_modules/date-fns-tz/') ||
-                  id.includes('/node_modules/crypto-js/') ||
-                  id.includes('/node_modules/@fingerprintjs/')
-              },
-
-              // =============================================
-              // 9. Vue 生态 (Pinia, Vue Router, VueUse 等)
-              // =============================================
-              {
-                name: 'vendor-vue',
-                test: (id) =>
-                  id.includes('/node_modules/pinia/') ||
-                  id.includes('/node_modules/vue-router/') ||
-                  id.includes('/node_modules/@vueuse/')
-              }
-
-              // =============================================
-              // 10. 浏览器端专用库 (只在客户端使用，避免 SSR 问题)
-              // 这些库我们已经 external 了，但如果你需要打包，可以放在这里
-              // =============================================
-              // {
-              //   name: 'vendor-client-only',
-              //   test: (id) =>
-              //     id.includes('/node_modules/mark.js/') ||
-              //     id.includes('/node_modules/vue3-next-qrcode/') ||
-              //     id.includes('/node_modules/hover-tilt/'),
-              // },
-
-              // =============================================
-              // 11. 其余所有 node_modules 依赖 (兜底)
-              // 注意：未匹配的会按 Rolldown 默认策略拆分
-              // =============================================
-              // 实际上不需要写兜底，因为未匹配的会保持默认
-            ]
-          }
-        }
-      }
+      cssMinify: 'lightningcss'
+      // 不写手动 codeSplitting 分组：VitePress 客户端构建使用上游 chunkName（framework/theme + 自动拆包），
+      // 重库依赖通过主题 defineAsyncComponent 建立动态导入边界来实现按需加载。
     },
     dev: {
       sourcemap: {
@@ -305,15 +140,12 @@ export default withMermaid({
         'vitepress-plugin-detype',
         'vitepress-plugin-npm-commands',
         'hover-tilt'
-        // 如果你发现还有其他纯 DOM 库，继续加在这里
       ],
-      // noExternal 直接删除或设为空数组即可
       noExternal: [
         'vitepress-plugin-nprogress',
         'vitepress-component-medium-zoom',
         'vitepress-plugin-bprogress',
-        'date-fns',
-        '@vue/runtime-dom'
+        'date-fns'
       ]
     },
     resolve: {
@@ -325,17 +157,20 @@ export default withMermaid({
         { find: '@', replacement: fileURLToPath(new URL('../src', import.meta.url)) },
         { find: 'public', replacement: fileURLToPath(new URL('../public', import.meta.url)) },
         { find: '@vp', replacement: fileURLToPath(new URL('../.vitepress', import.meta.url)) },
-        { find: '@demo', replacement: fileURLToPath(new URL('../src/demos', import.meta.url)) }
+        { find: '@demo', replacement: fileURLToPath(new URL('../src/demos', import.meta.url)) },
+        // mermaid 内部 dayjs / cytoscape 深路径兼容（替代 withMermaid 注入的别名）
+        { find: 'dayjs/plugin/advancedFormat.js', replacement: 'dayjs/esm/plugin/advancedFormat' },
+        { find: 'dayjs/plugin/customParseFormat.js', replacement: 'dayjs/esm/plugin/customParseFormat' },
+        { find: 'dayjs/plugin/isoWeek.js', replacement: 'dayjs/esm/plugin/isoWeek' },
+        { find: 'cytoscape/dist/cytoscape.umd.js', replacement: 'cytoscape/dist/cytoscape.esm.js' }
       ]
     }
   },
-  // ============== 结束迁移 ==============
   vue: {
     template: {
       compilerOptions: {
         isCustomElement: (tag) => tag.includes('mjx-') || customElements.includes(tag)
       }
     }
-  },
-  ...vitePressOptions
-} satisfies UserConfig)
+  }
+} satisfies UserConfig

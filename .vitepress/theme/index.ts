@@ -1,12 +1,9 @@
 import type { Theme } from 'vitepress'
-import { icons } from '@iconify-json/logos'
-import elkLayouts from '@mermaid-js/layout-elk'
 import BackToTopButton from '@belikellwyd/vitepress-back-to-top-button'
 import { HtmlPreview } from '@belikellwyd/vitepress-html-preview'
 import DemoPreview, { useComponents } from '@vitepress-code-preview/container'
 import { NaiveUIContainer } from '@vitepress-demo-preview/component'
 import { defineClientComponentConfig } from '@vitepress-demo-preview/core'
-import mermaid from 'mermaid'
 // .vitepress/theme/index.ts
 import { inBrowser, useData, useRoute } from 'vitepress'
 import vitepressBprogress from 'vitepress-plugin-bprogress'
@@ -15,7 +12,7 @@ import codeblocksFold from 'vitepress-plugin-codeblocks-fold'
 import GlossaryTooltip from 'vitepress-plugin-glossary/vue'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { h, onMounted, resolveComponent, watchEffect } from 'vue'
+import { defineAsyncComponent, h, onMounted, resolveComponent, watchEffect } from 'vue'
 import { initHoverCard } from 'markdown-it-github-mention-card'
 import VueHero from 'vue-hero-cross'
 import AnimationTitle from '../components/AnimtedTitle.vue'
@@ -24,7 +21,6 @@ import CarouselCard from '../components/CarouselCard.vue'
 import CarouselGallery from '../components/CarouselGallery.vue'
 import DocAfter from '../components/DocAfter.vue'
 import HoverableText from '../components/HoverableText.vue'
-import MarkdownEChart from '../components/MarkdownEChart.vue'
 import PageLost from '../components/PageLost.vue'
 import ProjectLab from '../components/ProjectLab.vue'
 import SnakeTimeline from '../components/SnakeTimeline.vue'
@@ -32,7 +28,6 @@ import TodayCard from '../components/TodayCard.vue'
 import EggHunter from '../components/EggHunter.vue'
 import RelatedPosts from './components/RelatedPosts.vue'
 import PrevNextByDate from './components/PrevNextByDate.vue'
-import Markmap from './components/Markmap.vue'
 import { setupPageViewTransition } from './composables/usePageViewTransition.ts'
 import MIcon from '../components/MIcon.vue'
 import RainbowAnimationSwitcher from '../components/RainbowAnimationSwitcher.vue'
@@ -90,15 +85,6 @@ import 'vitepress-markdown-timeline/dist/theme/index.css'
 import '@vitepress-code-preview/container/dist/style.css'
 // Import CSS styles (both imports work)
 import 'vitepress-plugin-bprogress/style.css'
-
-mermaid.registerIconPacks([
-  {
-    name: icons.prefix, // To use the prefix defined in the icon pack
-    icons
-  }
-])
-// Mermaid 13 已内置 zenuml（@mermaid-js/diagram-zenuml），无需再作为外部图注册。
-mermaid.registerLayoutLoaders(elkLayouts)
 
 import Vue3TouchEvents, { type Vue3TouchEventsOptions } from 'vue3-touch-events'
 
@@ -420,7 +406,20 @@ export default {
       useComponents(app, DemoPreview)
 
       app.use(VueHero)
-      app.component('Markmap', Markmap)
+      // 图表类组件使用异步组件注册，确保 markmap / echarts / mermaid 只在用到它们的页面按需加载，
+      // 不被 VitePress chunkName 规则打进首屏 theme chunk。
+      app.component(
+        'Markmap',
+        defineAsyncComponent(() => import('./components/Markmap.vue'))
+      )
+      app.component(
+        'MarkdownEChart',
+        defineAsyncComponent(() => import('../components/MarkdownEChart.vue'))
+      )
+      app.component(
+        'MermaidDiagram',
+        defineAsyncComponent(() => import('../components/MermaidDiagram.vue'))
+      )
       // 在 markdown 文件中使用，必须手动注册
       app.component('demo-preview', NaiveUIContainer)
       app.component('HeroWrapper', HeroWrapper)
@@ -428,7 +427,6 @@ export default {
       app.component('CarouselGallery', CarouselGallery)
       app.component('ProjectLab', ProjectLab)
       app.component('CarouselCard', CarouselCard)
-      app.component('MarkdownEChart', MarkdownEChart)
       app.component('m-icon', MIcon)
       app.component('GlossaryTooltip', GlossaryTooltip)
       app.component('HtmlPreview', HtmlPreview)

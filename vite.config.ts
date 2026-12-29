@@ -13,7 +13,6 @@ import { Schema, ValidateEnv } from '@julr/vite-plugin-validate-env'
 import { envParse } from 'vite-plugin-env-parse'
 import { loadEnv } from 'vite'
 import { FileSystemIconLoader } from 'unplugin-icons/loaders'
-import buildTimePlugin from '@zppo/vite-plugin-build-time'
 import { fileURLToPath } from 'node:url'
 import versionPlugin from './plugins/vite-plugin-version.ts'
 
@@ -22,23 +21,45 @@ function getEnvValue(mode: string, target: string) {
   return value
 }
 
+/**
+ * 包装 viteDemoPreviewPlugin：
+ * 原版 transform / handleHotUpdate 对所有 .md 无条件跑 remark-parse + remark-stringify，
+ * 即使文件里没有任何 :::demo 代码块。remark-stringify 会把多行 <Component ... /> 当成段落文本，
+ * 把 < 转义成 \<、吞掉缩进，导致块级自定义组件（如 AnnualBoardingPass）无法渲染或吞掉后续正文。
+ * 这里前置过滤：只把包含 :::demo 的 md 交给它处理，其余文件原样放行。
+ */
+function safeDemoPreviewPlugin() {
+  const plugin = viteDemoPreviewPlugin() as any
+  const rawTransform = plugin.transform.bind(plugin)
+  const rawHandleHotUpdate = plugin.handleHotUpdate?.bind(plugin)
+
+  plugin.transform = function (code: string, id: string, ...rest: any[]) {
+    if (!id.endsWith('.md') || !code.includes(':::demo')) return undefined
+    return rawTransform(code, id, ...rest)
+  }
+
+  if (rawHandleHotUpdate) {
+    plugin.handleHotUpdate = async function (ctx: any, ...rest: any[]) {
+      if (ctx.file.endsWith('.md')) {
+        const content = await ctx.read()
+        if (!content.includes(':::demo')) return undefined
+        return rawHandleHotUpdate({ ...ctx, read: () => content }, ...rest)
+      }
+      return rawHandleHotUpdate(ctx, ...rest)
+    }
+  }
+
+  return plugin
+}
+
 export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production'
-  const timestamp = new Date().getTime()
 
   // 公共插件（始终启用）
   const sharedPlugins = [
     vueJsx(),
-    // 代码预览插件保留，但根据原配置始终启用（如有需要可自行条件禁用）
-    viteDemoPreviewPlugin(),
-    buildTimePlugin({
-      // 使用 ISO 格式时间
-      format: 'ISO',
-      // 自定义 meta 标签的 name
-      metaName: 'app-release-time',
-      // 仅在生产环境构建时启用
-      enabled: process.env.NODE_ENV === 'production'
-    }),
+    // 代码预览插件：仅处理含 :::demo 的 md，避免无 demo 页面被 remark 重写破坏自定义组件标签
+    safeDemoPreviewPlugin(),
     Components({
       dirs: ['./src/components', '.vitepress/components'],
       dts: 'typings/components.d.ts',
@@ -113,8 +134,6 @@ export default defineConfig(({ mode }) => {
       hmrPartialAccept: true
     },
 
-    configLoader: 'runner',
-
     html: {
       additionalAssetSources: {
         'html-import': {
@@ -150,7 +169,7 @@ export default defineConfig(({ mode }) => {
           invalidAnnotation: false
         },
         output: {
-          codeSplitting: true
+          // codeSplitting 由 VitePress 统一管理（framework/theme + 自动拆包）
           // chunkFileNames: 'assets/js/[name]-[hash:8].js',
           //   entryFileNames: 'assets/js/entry-[name]-[hash:8].js',
           //assetFileNames: 'assets/[ext]/[name]-[hash:8].[ext]',
@@ -168,7 +187,6 @@ export default defineConfig(({ mode }) => {
     // 注意：以下构建配置已全部移至 .vitepress/config.ts，此处不再保留
     // 但为了开发服务器正常运行，可保留空的 build 或完全省略
     define: {
-      APP_VERSION: timestamp,
       __VUE_PROD_DEVTOOLS__: false,
       __VUE_OPTIONS_API__: true,
       'process.env': {},
@@ -198,7 +216,7 @@ export default defineConfig(({ mode }) => {
         'dompurify',
         'marked'
       ],
-      exclude: ['vitepress', 'echarts', 'three']
+      exclude: ['vitepress']
     }
   }
 })

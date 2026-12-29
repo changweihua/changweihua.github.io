@@ -54,4 +54,7 @@ npm run check         # 检查 npm 包更新
 
 ## Notes
 
-- （预留：后续补充已知坑点、调试技巧等）
+- **markdown 里的多行自定义组件不要只写自闭合 `/>`**：VitePress 的 `componentPlugin` 会把多行 `<Component ... />` 当作开放 HTML 块，把后续段落/markdown 全部吞进组件默认插槽直到 EOF（若组件无 `<slot>` 正文就整段消失）。块级组件请写显式闭合 `<Component ...></Component>` 并前后留空行。
+- **`vite.config.ts` 的 `safeDemoPreviewPlugin` 过滤不能删**：`@vitepress-code-preview/plugin` 的 `viteDemoPreviewPlugin` 原版 `transform` 会对所有 `.md`（哪怕没有 `:::demo`）跑 `remark-parse` + `remark-stringify`，把多行组件标签转义成 `\<` 文本并打乱结构。`safeDemoPreviewPlugin` 只对含 `:::demo` 的文件放行原插件。
+- **本地 dev 卡死的真正根因是 `llmstxtPlugin` 无 ignore**：不配 `ignore` 时它用 `createContentLoader('**/*.md')` 渲染 `node_modules` 里几千个 md（含完整 excerpt 渲染）。改 `.vitepress/config.ts` 时不要去掉这段 `ignore`。
+- **本机沙箱起 dev server 注意**：沙箱默认 `node` 是 v22 且 `NODE_OPTIONS` 注入的 shim 会干扰 Vite 端口检测。本机验证用 `~/.vite-plus/js_runtime/node/24.22.3/node.exe` 并置空 `NODE_OPTIONS`；dev server 有 HTTPS（mkcert 证书在 `certs/`），探测/Playwright 要用 `https://`（或 `ignoreHTTPSErrors: true`）。

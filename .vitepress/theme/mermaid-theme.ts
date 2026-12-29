@@ -1,5 +1,5 @@
 // .vitepress/theme/mermaid-theme.ts
-import { MermaidConfig } from 'mermaid'
+import type { MermaidConfig } from 'mermaid'
 
 // 色板与站点主题保持一致：浅色 Latte，深色 Frappé（Catppuccin）
 export const lightMermaidConfig: MermaidConfig = {

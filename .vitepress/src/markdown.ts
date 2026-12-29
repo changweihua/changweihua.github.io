@@ -21,6 +21,7 @@ import picturePlugin from '../plugins/markdown/markdown-it-picture.ts'
 import { pathHashWrapperPlugin } from '../plugins/markdown/pathHashWrapper.ts'
 import { articleCoverPlugin } from '../plugins/markdown/articleCover.ts'
 import { renderMarkmapBlock } from '../plugins/markdown/markdownMarkmap.ts'
+import { renderMermaidBlock } from '../plugins/markdown/mermaid-markdown.ts'
 import { hasHeadingAfter } from '../plugins/markdown/codeBarPlugin.ts'
 import glossary from './glossary.json' with { type: 'json' }
 import MarkdownItMathJaX3PRO from 'markdown-it-mathjax3-pro'
@@ -38,7 +39,7 @@ const languageLabels: Record<string, string> = {
 const HAS_ADDED_METADATA = Symbol('hasAddedMetadata')
 
 const markdown: MarkdownOptions | undefined = {
-  cache: false,
+  cache: true,
   lineNumbers: true,
   breaks: true,
   linkify: true,
@@ -174,8 +175,6 @@ const markdown: MarkdownOptions | undefined = {
     // 所有 fence 相关处理统一在此处，避免多个插件链式覆写 fence 的脆弱性
     const originalFence = md.renderer.rules.fence!.bind(md.renderer.rules)
     md.renderer.rules.fence = (tokens: any[], idx: number, options: any, env: any, self: any) => {
-      const _token = tokens[idx]
-
       // 4.1 特殊语言：markmap
       const markmapResult = renderMarkmapBlock(tokens, idx)
       if (markmapResult !== null) return markmapResult
@@ -183,6 +182,10 @@ const markdown: MarkdownOptions | undefined = {
       // 4.2 特殊语言：echarts
       const echartsResult = renderEchartsBlock(tokens, idx)
       if (echartsResult !== null) return echartsResult
+
+      // 4.2.1 特殊语言：mermaid / mmd（统一走集中式 fence 分发，输出懒加载组件标签）
+      const mermaidResult = renderMermaidBlock(tokens, idx)
+      if (mermaidResult !== null) return mermaidResult
 
       // 4.3 默认渲染
       let result = originalFence(tokens, idx, options, env, self)

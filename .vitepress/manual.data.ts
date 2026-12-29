@@ -7,60 +7,60 @@
 import { createContentLoader, type ContentData, type SiteConfig } from 'vitepress'
 
 export interface Manual {
-  title: string;
-  category: string;
-  url: string;
+  title: string
+  category: string
+  url: string
   date: {
-    time: number;
-    string: string;
-  };
-  excerpt: string | undefined;
-  cover: string;
-  coverAlt?: string;
+    time: number
+    string: string
+  }
+  excerpt: string | undefined
+  cover: string
+  coverAlt?: string
 }
 
-export type Data = Record<string, Manual[]>;
+export type Data = Record<string, Manual[]>
 export declare const data: Data
 
 const config: SiteConfig = (globalThis as any).VITEPRESS_CONFIG
 const locales = Object.keys(config.userConfig.locales ?? {})
 
-export default createContentLoader(["**/manual/**/!(index|README).md"], {
+export default createContentLoader(['**/manual/**/!(index|README).md'], {
   includeSrc: true, // 包含原始 markdown 源?
-  render: true, // 包含渲染的整页 HTML?
+  render: false, // 不渲染整页 HTML，减少全量手册页面 SSR 开销
   excerpt: true, // 包含摘录?
   transform(raw) {
-    const grouped: Data = {};
-    const pattern = /!\[(.*?)\]\((.*?)\)/gm;
+    const grouped: Data = {}
+    const pattern = /!\[(.*?)\]\((.*?)\)/gm
 
     raw.forEach((item) => {
-      const { url, frontmatter, excerpt, src } = item;
+      const { url, frontmatter, excerpt, src } = item
 
-      let cover = "";
-      let matcher;
+      let cover = ''
+      let matcher
 
       if (src) {
         while ((matcher = pattern.exec(src)) !== null) {
-          cover = matcher[2];
-          break;
+          cover = matcher[2]
+          break
         }
       }
 
-      let locale = url.split("/")[1];
-      locale = locales.includes(locale) ? locale : "root";
-      (grouped[locale] ??= []).push({
+      let locale = url.split('/')[1]
+      locale = locales.includes(locale) ? locale : 'root'
+      ;(grouped[locale] ??= []).push({
         title: frontmatter.title,
         category: frontmatter.category,
         url,
         excerpt,
         date: formatDate(frontmatter.date),
-        cover,
-      });
-    });
+        cover
+      })
+    })
 
-    return grouped;
-  },
-});
+    return grouped
+  }
+})
 
 function formatDate(raw: string): Manual['date'] {
   const date = new Date(raw)

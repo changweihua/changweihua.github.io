@@ -60,71 +60,68 @@ function parseEast8Date(dateStr: string): { time: number; string: string } {
 }
 
 // ------------------------------------------------------
-const loader = createContentLoader(
-  ['**/blog/**/!(index|README).md', '!**/index.md'],
-  {
-    includeSrc: true,
-    render: true,
-    excerpt: true,
-    transform(raws) {
-      const postMap: Record<string, IPostData> = {}
-      const yearMap: Record<number, Array<string>> = {}
-      const tagMap: Record<string, string[]> = {}
-      const localeMap: Record<string, Record<number, Array<string>>> = {}
+const loader = createContentLoader(['**/blog/**/!(index|README).md', '!**/index.md'], {
+  includeSrc: true,
+  render: false, // 不渲染整页 HTML（消费方只用 title/url/date/tags/excerpt），减少全量页面 SSR 开销
+  excerpt: true,
+  transform(raws) {
+    const postMap: Record<string, IPostData> = {}
+    const yearMap: Record<number, Array<string>> = {}
+    const tagMap: Record<string, string[]> = {}
+    const localeMap: Record<string, Record<number, Array<string>>> = {}
 
-      const config: SiteConfig = (globalThis as any).VITEPRESS_CONFIG
-      const locales = Object.keys(config.userConfig.locales ?? {})
+    const config: SiteConfig = (globalThis as any).VITEPRESS_CONFIG
+    const locales = Object.keys(config.userConfig.locales ?? {})
 
-      const blogs = raws
-        .map(({ url, frontmatter, excerpt, src }) => {
-          // ✅ 从原始内容中提取 date
-          const rawDate = extractDateFromSrc(src)
-          const { time, string: dateString } = parseEast8Date(rawDate)
+    const blogs = raws
+      .map(({ url, frontmatter, excerpt, src }) => {
+        // ✅ 从原始内容中提取 date
+        const rawDate = extractDateFromSrc(src)
+        const { time, string: dateString } = parseEast8Date(rawDate)
 
-          let tags = [url.split('/')[2]]
-          if (frontmatter?.tags) {
-            tags = [...tags, ...frontmatter.tags]
-          }
-
-          const blog: IPostData = {
-            title: frontmatter.title,
-            url,
-            excerpt,
-            description: frontmatter.description,
-            date: { time, string: dateString },
-            tags,
-          }
-          postMap[blog.url] = blog
-          return blog
-        })
-        .sort((a, b) => b.date.time - a.date.time)
-
-      blogs.forEach((item) => {
-        if (item.title !== 'Index') {
-          let locale = item.url.split('/')[1]
-          locale = locales.includes(locale) ? locale : 'root'
-
-          const yearMatch = item.date.string.match(/^(\d{4})-\d{2}-\d{2}/)
-          const year = yearMatch ? parseInt(yearMatch[1]) : 0
-          if (year) {
-            if (!yearMap[year]) yearMap[year] = []
-            yearMap[year].push(item.url)
-
-            if (!localeMap[locale]) localeMap[locale] = {}
-            if (!localeMap[locale][year]) localeMap[locale][year] = []
-            localeMap[locale][year].push(item.url)
-
-            item.tags.forEach((tag) => {
-              if (!tagMap[tag]) tagMap[tag] = []
-              tagMap[tag].push(item.url)
-            })
-          }
+        let tags = [url.split('/')[2]]
+        if (frontmatter?.tags) {
+          tags = [...tags, ...frontmatter.tags]
         }
-      })
 
-      return { localeMap, yearMap, postMap, tagMap } as TransformedData
-    },
+        const blog: IPostData = {
+          title: frontmatter.title,
+          url,
+          excerpt,
+          description: frontmatter.description,
+          date: { time, string: dateString },
+          tags
+        }
+        postMap[blog.url] = blog
+        return blog
+      })
+      .sort((a, b) => b.date.time - a.date.time)
+
+    blogs.forEach((item) => {
+      if (item.title !== 'Index') {
+        let locale = item.url.split('/')[1]
+        locale = locales.includes(locale) ? locale : 'root'
+
+        const yearMatch = item.date.string.match(/^(\d{4})-\d{2}-\d{2}/)
+        const year = yearMatch ? parseInt(yearMatch[1]) : 0
+        if (year) {
+          if (!yearMap[year]) yearMap[year] = []
+          yearMap[year].push(item.url)
+
+          if (!localeMap[locale]) localeMap[locale] = {}
+          if (!localeMap[locale][year]) localeMap[locale][year] = []
+          localeMap[locale][year].push(item.url)
+
+          item.tags.forEach((tag) => {
+            if (!tagMap[tag]) tagMap[tag] = []
+            tagMap[tag].push(item.url)
+          })
+        }
+      }
+    })
+
+    return { localeMap, yearMap, postMap, tagMap } as TransformedData
   }
-)
+})
 
 export default loader as any

@@ -6,6 +6,7 @@ node_modules
 .vitepress/cache
 background-removal
 public/package.tgz
+.archive/
 font/Alibaba
 font/AlibabaTtf
 font/JetBrains
