@@ -2,8 +2,38 @@
   <div ref="passEl" class="boarding-pass">
     <div class="pass-main">
       <div class="pass-header">
-        <span class="airline">CMONO AIRWAYS</span>
-        <span class="pass-title">年度登机牌 · BOARDING PASS</span>
+        <span class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M2.5 12.5 21 4l-5.5 16.5-3.8-6.2-5.8 2.2 2-4.8-5.4.8Z"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="airline">CMONO AIRWAYS</span>
+        </span>
+        <span class="edition">ANNUAL EDITION</span>
+      </div>
+
+      <div class="pass-hero">
+        <div class="hero-keyword">
+          <span class="label">{{ year }} 年度关键词 · KEYWORD</span>
+          <span class="keyword">{{ keyword || '—' }}</span>
+        </div>
+        <div class="route" aria-hidden="true">
+          <span class="route-code mono">{{ prevYear }}</span>
+          <span class="route-line">
+            <span class="route-dot"></span>
+            <span class="route-dash"></span>
+            <svg class="route-plane" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.5 12.5 21 4l-5.5 16.5-3.8-6.2-5.8 2.2 2-4.8-5.4.8Z" />
+            </svg>
+            <span class="route-dash"></span>
+            <span class="route-dot"></span>
+          </span>
+          <span class="route-code mono">{{ year }}</span>
+        </div>
       </div>
 
       <div class="pass-grid">
@@ -16,30 +46,48 @@
           <span class="value mono">{{ flight }}</span>
         </div>
         <div class="field">
-          <span class="label">年度 YEAR</span>
-          <span class="value mono">{{ year }}</span>
-        </div>
-        <div class="field">
-          <span class="label">关键词 KEYWORD</span>
-          <span class="value accent">{{ keyword || '—' }}</span>
+          <span class="label">座位 SEAT</span>
+          <span class="value mono">{{ seat }}</span>
         </div>
       </div>
 
       <div class="pass-barcode" aria-hidden="true">
-        <div class="barcode-stripes"></div>
-        <span class="barcode-text mono">{{ flight }} · {{ year }}</span>
+        <div class="barcode-stripes">
+          <i v-for="(w, i) in bars" :key="i" :style="{ width: `${w}px` }"></i>
+        </div>
+        <div class="barcode-meta mono">
+          <span>{{ flight }} · {{ year }}</span>
+          <span>NO. {{ year }}</span>
+        </div>
       </div>
     </div>
 
     <div class="pass-stub">
-      <div class="stub-header">存根 STUB</div>
-      <div v-for="stat in stats" :key="stat.label" class="stub-stat">
-        <span class="label">{{ stat.label }}</span>
-        <span class="value">{{ stat.value }}</span>
+      <div class="stub-body">
+        <div class="stub-header">
+          <span>存根 STUB</span>
+          <span class="stub-flight mono">{{ year }}</span>
+        </div>
+        <div class="stub-stats">
+          <div v-for="stat in stats" :key="stat.label" class="stub-stat">
+            <span class="label">{{ stat.label }}</span>
+            <span class="value">{{ stat.value }}</span>
+          </div>
+        </div>
+        <button class="export-btn" type="button" :disabled="exporting" @click="exportPng">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{{ exporting ? '生成中…' : '导出 PNG' }}</span>
+        </button>
       </div>
-      <button class="export-btn" type="button" :disabled="exporting" @click="exportPng">
-        {{ exporting ? '生成中…' : '导出 PNG' }}
-      </button>
+      <span class="stub-side mono" aria-hidden="true">BOARDING PASS</span>
     </div>
   </div>
 </template>
@@ -52,11 +100,13 @@ const props = withDefaults(
     year: number | string
     passenger?: string
     flight?: string
+    seat?: string
     keyword?: string
     stats?: Array<{ label: string; value: string }>
   }>(),
   {
     passenger: '常伟华',
+    seat: '26A',
     keyword: '',
     stats: () => []
   }
@@ -66,7 +116,26 @@ const passEl = ref<HTMLElement | null>(null)
 const exporting = ref(false)
 
 const year = computed(() => String(props.year))
+const prevYear = computed(() => {
+  const n = Number(year.value)
+  return Number.isFinite(n) ? String(n - 1) : 'PREV'
+})
 const flight = computed(() => props.flight ?? `CMONO-${year.value}`)
+
+// 确定性伪随机条纹：页面 DOM 与导出 Canvas 共用同一组数据
+const bars = computed(() => {
+  const src = `${flight.value}-${year.value}`
+  let seed = 0
+  for (let i = 0; i < src.length; i++) {
+    seed = (seed * 31 + src.charCodeAt(i)) >>> 0
+  }
+  const list: number[] = []
+  for (let i = 0; i < 64; i++) {
+    seed = (seed * 1103515245 + 12345) >>> 0
+    list.push([2, 2, 3, 4, 6][(seed >>> 16) % 5])
+  }
+  return list
+})
 
 // —— Canvas 手绘导出（不引第三方库，颜色取当前主题 token） ——
 function token(name: string): string {
@@ -92,6 +161,9 @@ function roundRect(
   ctx.closePath()
 }
 
+const FONT_SANS = '"PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif'
+const FONT_MONO = 'Consolas, "JetBrains Mono", monospace'
+
 function drawPass(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const text1 = token('--vp-c-text-1') || '#222'
   const text2 = token('--vp-c-text-2') || '#666'
@@ -100,97 +172,147 @@ function drawPass(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const soft = token('--vp-c-bg-soft') || '#f6f6f7'
   const divider = token('--vp-c-divider') || '#e2e2e3'
 
-  // 卡底
-  ctx.fillStyle = soft
-  roundRect(ctx, 8, 8, W - 16, H - 16, 28)
+  const stubW = 340
+  const splitX = W - stubW
+
+  // 卡底 + 顶部品牌色条
+  ctx.fillStyle = bg
+  roundRect(ctx, 4, 4, W - 8, H - 8, 28)
   ctx.fill()
+  ctx.save()
+  ctx.clip()
+  ctx.fillStyle = brand
+  ctx.fillRect(4, 4, W - 8, 10)
+  ctx.restore()
   ctx.strokeStyle = divider
   ctx.lineWidth = 2
+  roundRect(ctx, 4, 4, W - 8, H - 8, 28)
   ctx.stroke()
 
-  // 主区 / 存根 分割
-  const stubW = 320
-  const splitX = W - stubW
-  ctx.setLineDash([10, 8])
+  // 存根淡底
+  ctx.fillStyle = soft
+  ctx.fillRect(splitX, 14, stubW - 12, H - 28)
+
+  // 主区 / 存根 撕线
+  ctx.setLineDash([8, 8])
   ctx.strokeStyle = divider
   ctx.lineWidth = 2
   ctx.beginPath()
-  ctx.moveTo(splitX, 28)
-  ctx.lineTo(splitX, H - 28)
+  ctx.moveTo(splitX, 32)
+  ctx.lineTo(splitX, H - 32)
   ctx.stroke()
   ctx.setLineDash([])
 
-  // 票根缺口
+  // 票根半圆缺口
   ctx.fillStyle = bg
-  ctx.beginPath()
-  ctx.arc(splitX, 8 + 20, 18, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.beginPath()
-  ctx.arc(splitX, H - 8 - 20, 18, 0, Math.PI * 2)
-  ctx.fill()
+  for (const cy of [16, H - 16]) {
+    ctx.beginPath()
+    ctx.arc(splitX, cy, 16, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = divider
+    ctx.stroke()
+  }
 
   // 抬头
   ctx.fillStyle = brand
-  ctx.font = '600 26px sans-serif'
-  ctx.fillText('CMONO AIRWAYS', 56, 78)
+  ctx.font = `700 26px ${FONT_SANS}`
+  ctx.fillText('✈  CMONO AIRWAYS', 56, 82)
+  ctx.font = `600 16px ${FONT_MONO}`
+  const edition = 'ANNUAL EDITION'
+  const ew = ctx.measureText(edition).width
+  ctx.strokeStyle = brand
+  ctx.lineWidth = 1.5
+  roundRect(ctx, splitX - ew - 88, 58, ew + 32, 32, 16)
+  ctx.stroke()
+  ctx.fillText(edition, splitX - ew - 72, 80)
+
+  // 关键词主视觉
   ctx.fillStyle = text2
-  ctx.font = '22px sans-serif'
-  ctx.fillText('年度登机牌 · BOARDING PASS', 56, 116)
+  ctx.font = `16px ${FONT_SANS}`
+  ctx.fillText(`${year.value} 年度关键词 · KEYWORD`, 56, 138)
+  ctx.fillStyle = brand
+  ctx.font = `700 68px ${FONT_SANS}`
+  ctx.fillText(props.keyword || '—', 56, 214)
+
+  // 航线装饰
+  const routeY = 192
+  ctx.font = `700 30px ${FONT_MONO}`
+  ctx.fillStyle = text1
+  ctx.textAlign = 'right'
+  ctx.fillText(prevYear.value, splitX - 310, routeY + 10)
+  ctx.textAlign = 'left'
+  ctx.fillText(year.value, splitX - 128, routeY + 10)
+  ctx.strokeStyle = divider
+  ctx.setLineDash([6, 6])
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(splitX - 290, routeY)
+  ctx.lineTo(splitX - 150, routeY)
+  ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = brand
+  ctx.font = `24px ${FONT_SANS}`
+  ctx.fillText('✈', splitX - 228, routeY + 8)
 
   // 字段
-  const fields: Array<[string, string, string]> = [
-    ['乘客 PASSENGER', props.passenger ?? '', text1],
-    ['航班 FLIGHT', flight.value, text1],
-    ['年度 YEAR', year.value, text1],
-    ['关键词 KEYWORD', props.keyword || '—', brand]
+  const fields: Array<[string, string, boolean]> = [
+    ['乘客 PASSENGER', props.passenger ?? '', false],
+    ['航班 FLIGHT', flight.value, true],
+    ['座位 SEAT', props.seat ?? '', true]
   ]
-  fields.forEach(([label, value, color], i) => {
-    const x = 56 + (i % 2) * 460
-    const y = 190 + Math.floor(i / 2) * 110
+  fields.forEach(([label, value, mono], i) => {
+    const x = 56 + i * 300
     ctx.fillStyle = text2
-    ctx.font = '18px sans-serif'
-    ctx.fillText(label, x, y)
-    ctx.fillStyle = color
-    ctx.font = '600 34px sans-serif'
-    ctx.fillText(value, x, y + 44)
+    ctx.font = `15px ${FONT_SANS}`
+    ctx.fillText(label, x, 276)
+    ctx.fillStyle = text1
+    ctx.font = `600 28px ${mono ? FONT_MONO : FONT_SANS}`
+    ctx.fillText(value, x, 316)
   })
 
-  // 条纹
-  const barY = H - 120
+  // 条形码（与页面同一组条纹）
+  const barTop = 350
   let bx = 56
-  let seed = year.value.charCodeAt(0) * 7 + 13
-  while (bx < splitX - 80) {
-    seed = (seed * 31 + 7) % 97
-    const w = 4 + (seed % 5) * 2
+  for (const w of bars.value) {
+    const scale = 1.3
+    const bw = w * scale
+    if (bx + bw > splitX - 56) break
     ctx.fillStyle = text1
-    ctx.fillRect(bx, barY, w, 46)
-    bx += w + 6 + (seed % 4) * 2
+    ctx.fillRect(bx, barTop, bw, 62)
+    bx += bw + 5
   }
   ctx.fillStyle = text2
-  ctx.font = '18px monospace'
-  ctx.fillText(`${flight.value} · ${year.value}`, 56, barY + 76)
+  ctx.font = `17px ${FONT_MONO}`
+  ctx.fillText(`${flight.value} · ${year.value}`, 56, barTop + 96)
+  const noText = `NO. ${year.value}`
+  ctx.fillText(noText, splitX - 56 - ctx.measureText(noText).width, barTop + 96)
 
   // 存根
   ctx.fillStyle = brand
-  ctx.font = '600 22px sans-serif'
-  ctx.fillText('存根 STUB', splitX + 40, 78)
-  ;(props.stats ?? []).slice(0, 5).forEach((stat, i) => {
-    const y = 140 + i * 72
+  ctx.font = `700 22px ${FONT_SANS}`
+  ctx.fillText('存根 STUB', splitX + 36, 82)
+
+  ;(props.stats ?? []).slice(0, 4).forEach((stat, i) => {
+    const y = 146 + i * 78
     ctx.fillStyle = text2
-    ctx.font = '18px sans-serif'
-    ctx.fillText(stat.label, splitX + 40, y)
+    ctx.font = `15px ${FONT_SANS}`
+    ctx.fillText(stat.label, splitX + 36, y)
     ctx.fillStyle = text1
-    ctx.font = '600 24px sans-serif'
-    ctx.fillText(stat.value, splitX + 40, y + 32)
+    ctx.font = `600 24px ${FONT_SANS}`
+    ctx.fillText(stat.value, splitX + 36, y + 36)
   })
+
+  ctx.fillStyle = text2
+  ctx.font = `14px ${FONT_MONO}`
+  ctx.fillText('KEEP THIS TICKET', splitX + 36, H - 52)
 }
 
 async function exportPng() {
   if (!passEl.value) return
   exporting.value = true
   try {
-    const W = 1200
-    const H = 520
+    const W = 1400
+    const H = 540
     const canvas = document.createElement('canvas')
     canvas.width = W
     canvas.height = H
@@ -216,194 +338,411 @@ async function exportPng() {
 
 <style lang="scss" scoped>
 .boarding-pass {
+  position: relative;
   display: flex;
   margin: 24px 0;
-  background: var(--premium-surface-bg);
+  background: var(--vp-c-bg);
   border: 1px solid var(--premium-surface-border);
   border-radius: var(--premium-radius-card);
   box-shadow: var(--vp-premium-surface-shadow);
   overflow: hidden;
+  transition:
+    transform var(--premium-duration) var(--vp-premium-ease),
+    box-shadow var(--premium-duration) var(--vp-premium-ease);
 
-  .pass-main {
-    flex: 1;
-    padding: 24px 28px;
-
-    .pass-header {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 20px;
-
-      .airline {
-        font-size: 16px;
-        font-weight: 600;
-        color: var(--vp-c-brand-1);
-      }
-
-      .pass-title {
-        font-size: 12px;
-        color: var(--vp-c-text-2);
-      }
-    }
-
-    .pass-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px 24px;
-
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-
-        .label {
-          font-size: 11px;
-          color: var(--vp-c-text-2);
-          letter-spacing: 0.04em;
-        }
-
-        .value {
-          font-size: 22px;
-          font-weight: 600;
-          color: var(--vp-c-text-1);
-
-          &.mono {
-            font-family: var(--vp-font-family-mono);
-          }
-
-          &.accent {
-            color: var(--vp-c-brand-1);
-          }
-        }
-      }
-    }
-
-    .pass-barcode {
-      margin-top: 24px;
-
-      .barcode-stripes {
-        height: 42px;
-        background: repeating-linear-gradient(
-          90deg,
-          var(--vp-c-text-1) 0 3px,
-          transparent 3px 7px,
-          var(--vp-c-text-1) 7px 12px,
-          transparent 12px 16px
-        );
-        opacity: 0.85;
-      }
-
-      .barcode-text {
-        display: block;
-        margin-top: 6px;
-        font-size: 12px;
-        color: var(--vp-c-text-2);
-      }
-    }
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--vp-c-brand-1), var(--vp-c-brand-2));
   }
 
-  .pass-stub {
-    position: relative;
-    width: 220px;
-    padding: 24px 20px;
-    border-left: 1px dashed var(--vp-c-divider);
+  &:hover {
+    transform: translateY(-2px);
+  }
 
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      left: -10px;
-      width: 20px;
-      height: 20px;
-      background: var(--vp-c-bg);
-      border: 1px solid var(--premium-surface-border);
-      border-radius: 50%;
-    }
+  .mono {
+    font-family: var(--vp-font-family-mono);
+  }
 
-    &::before {
-      top: -11px;
-    }
+  .label {
+    font-size: 11px;
+    color: var(--vp-c-text-2);
+    letter-spacing: 0.05em;
+  }
+}
 
-    &::after {
-      bottom: -11px;
-    }
+.pass-main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 30px 22px;
+}
 
-    .stub-header {
-      margin-bottom: 14px;
-      font-size: 12px;
-      color: var(--vp-c-text-2);
-      letter-spacing: 0.06em;
-    }
+.pass-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
-    .stub-stat {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-bottom: 12px;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--vp-c-brand-1);
+  }
 
-      .label {
-        font-size: 11px;
-        color: var(--vp-c-text-2);
-      }
+  .brand-icon {
+    width: 20px;
+    height: 20px;
+  }
 
-      .value {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--vp-c-text-1);
-      }
-    }
+  .airline {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
 
-    .export-btn {
-      position: absolute;
-      bottom: 20px;
-      left: 20px;
-      right: 20px;
-      padding: 8px 0;
-      font-size: 13px;
-      color: var(--vp-c-brand-1);
-      background: var(--vp-c-brand-soft);
-      border: none;
-      border-radius: var(--premium-radius-pill);
-      cursor: pointer;
-      transition: opacity var(--premium-duration) var(--vp-premium-ease);
+  .edition {
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    color: var(--vp-c-brand-1);
+    border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 40%, transparent);
+    border-radius: var(--premium-radius-pill);
+  }
+}
 
-      &:hover {
-        opacity: 0.85;
-      }
+.pass-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--vp-c-divider);
 
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
+  .hero-keyword {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .keyword {
+    font-size: 46px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--vp-c-brand-1);
+  }
+
+  .route {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+
+  .route-code {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--vp-c-text-1);
+  }
+
+  .route-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--vp-c-brand-1);
+  }
+
+  .route-dot {
+    width: 6px;
+    height: 6px;
+    border: 1.5px solid var(--vp-c-brand-1);
+    border-radius: 50%;
+  }
+
+  .route-dash {
+    width: 14px;
+    height: 1px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--vp-c-divider) 0 3px,
+      transparent 3px 6px
+    );
+  }
+
+  .route-plane {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.pass-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 16px 14px;
+  margin-top: 18px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+    white-space: nowrap;
+
+    &.mono {
+      font-size: 16px;
+      letter-spacing: -0.02em;
     }
   }
 }
 
+.pass-barcode {
+  margin-top: 22px;
+
+  .barcode-stripes {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    height: 42px;
+  }
+
+  .barcode-stripes i {
+    display: block;
+    height: 100%;
+    background: var(--vp-c-text-1);
+    opacity: 0.85;
+  }
+
+  .barcode-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--vp-c-text-2);
+    letter-spacing: 0.08em;
+  }
+}
+
+.pass-stub {
+  position: relative;
+  display: flex;
+  width: 232px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 85%, transparent);
+  border-left: 1px dashed var(--vp-c-divider);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: -11px;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    background: var(--vp-c-bg);
+    border: 1px solid var(--premium-surface-border);
+    border-radius: 50%;
+  }
+
+  &::before {
+    top: -11px;
+  }
+
+  &::after {
+    bottom: -11px;
+  }
+}
+
+.stub-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 14px 20px 22px;
+}
+
+.stub-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  letter-spacing: 0.08em;
+
+  .stub-flight {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--vp-c-text-2);
+  }
+}
+
+.stub-stats {
+  flex: 1;
+}
+
+.stub-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 14px;
+
+  .value {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--vp-c-text-1);
+  }
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border: none;
+  border-radius: var(--premium-radius-pill);
+  cursor: pointer;
+  transition:
+    background-color var(--premium-duration) var(--vp-premium-ease),
+    transform var(--premium-duration) var(--vp-premium-ease);
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--vp-c-brand-1);
+    background: color-mix(in srgb, var(--vp-c-brand-1) 20%, var(--vp-c-bg));
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--premium-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.stub-side {
+  display: flex;
+  align-items: center;
+  padding: 20px 8px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--vp-c-text-3);
+  border-left: 1px solid color-mix(in srgb, var(--vp-c-divider) 60%, transparent);
+  writing-mode: vertical-rl;
+  user-select: none;
+}
+
 @media (max-width: 720px) {
+  .pass-main {
+    padding: 20px 20px 18px;
+  }
+
+  .pass-header .airline {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  .pass-header .edition {
+    letter-spacing: 0.06em;
+  }
+
+  .pass-hero .keyword {
+    font-size: 38px;
+  }
+
   .boarding-pass {
     flex-direction: column;
+  }
 
-    .pass-stub {
-      width: auto;
-      border-left: none;
-      border-top: 1px dashed var(--vp-c-divider);
+  .pass-grid {
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-between;
+  }
 
-      &::before,
-      &::after {
-        display: none;
-      }
+  .pass-stub {
+    flex-direction: column;
+    width: auto;
+    border-top: 1px dashed var(--vp-c-divider);
+    border-left: none;
 
-      .export-btn {
-        position: static;
-        margin-top: 8px;
-      }
+    &::before,
+    &::after {
+      top: -11px;
     }
+
+    &::before {
+      left: -11px;
+    }
+
+    &::after {
+      left: auto;
+      right: -11px;
+    }
+  }
+
+  .stub-body {
+    padding: 18px 20px 20px;
+  }
+
+  .stub-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    gap: 8px 12px;
+  }
+
+  .stub-stat {
+    margin-bottom: 8px;
+  }
+
+  .stub-side {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boarding-pass .pass-stub .export-btn {
+  .boarding-pass,
+  .boarding-pass .export-btn {
     transition: none;
+  }
+
+  .boarding-pass:hover {
+    transform: none;
   }
 }
 </style>

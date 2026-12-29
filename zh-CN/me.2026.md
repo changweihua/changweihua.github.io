@@ -3,21 +3,15 @@ layout: doc
 pageClass: gallery-page-class
 ---
 
-> [!IMPORTANT] 年度关键词
-> 如果还在。
->
-> 2026 笃行。
-
 <AnnualBoardingPass
   year="2026"
   keyword="笃行"
   :stats="[
     { label: '年度项目', value: '行李跟踪' },
     { label: '上线里程碑', value: '首都机场手持端' },
-    { label: '年度足迹', value: '圌山' },
-    { label: '关键词', value: '笃行' }
+    { label: '年度足迹', value: '圌山' }
   ]"
-/>
+></AnnualBoardingPass>
 
 <div class="bg-mc-rose-445 c-mc-blue-187 border border-mc-neutral-733 rounded-lg">
   Arbitrary depth colors
