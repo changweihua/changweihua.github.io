@@ -5,9 +5,7 @@ $primary-font: "MiSans";
 @mixin font-face($name, $filename, $weight: normal, $style: normal) {
   @font-face {
     font-family: $name;
-    src: url("#{$font-path}/woff2/MiSans-#{$filename}.woff2") format("woff2"),
-    url("#{$font-path}/woff/MiSans-#{$filename}.woff") format("woff"),
-    url("#{$font-path}/ttf/MiSans-#{$filename}.ttf") format("truetype");
+    src: url("#{$font-path}/woff2/MiSans-#{$filename}.woff2") format("woff2");
     font-weight: $weight;
     font-style: $style;
     font-display: swap;
@@ -16,21 +14,14 @@ $primary-font: "MiSans";
 
 // 建立完整字体族体系
 $font-stack: (
-  "MiSans": ((weight: 100,
-      style: normal,
-      file: "Thin",
-    ),
-    (weight: 200,
+  "MiSans": ((
+      weight: 200,
       style: normal,
       file: "ExtraLight",
     ),
     (weight: 300,
       style: normal,
       file: "Light",
-    ),
-    (weight: 350,
-      style: normal,
-      file: "Normal",
     ),
     (weight: 400,
       style: normal,

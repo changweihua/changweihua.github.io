@@ -5,9 +5,7 @@ $primary-font: "MapleMono";
 @mixin font-face($name, $filename, $weight: normal, $style: normal) {
   @font-face {
     font-family: $name;
-    src: url("#{$font-path}/woff2/MapleMono-NF-CN-#{$filename}.woff2") format("woff2"),
-    url("#{$font-path}/woff/MapleMono-NF-CN-#{$filename}.woff") format("woff"),
-    url("#{$font-path}/ttf/MapleMono-NF-CN-#{$filename}.ttf") format("truetype");
+    src: url("#{$font-path}/woff2/MapleMono-NF-CN-#{$filename}.woff2") format("woff2");
     font-weight: $weight;
     font-style: $style;
     font-display: swap;

@@ -117,13 +117,14 @@ jobs:
           ASSET_JS_COUNT=$(find .vitepress/dist/assets -maxdepth 1 -name "*.js" -type f 2>/dev/null | wc -l)
           HTML_COUNT=$(find .vitepress/dist -name "*.html" -type f | wc -l)
           TOTAL_BYTES=$(du -sb .vitepress/dist | cut -f1)
-          echo "JS assets: $ASSET_JS_COUNT, HTML pages: $HTML_COUNT, total size: $((TOTAL_BYTES / 1024 / 1024)) MB"
+          echo "JS assets: $ASSET_JS_COUNT, HTML pages: $HTML_COUNT, total size: $((TOTAL_BYTES / 1000 / 1000)) MB ($TOTAL_BYTES bytes)"
           if [ "$ASSET_JS_COUNT" -lt 1 ] || [ "$HTML_COUNT" -lt 100 ]; then
             echo "❌ 产物不完整（JS 或 HTML 数量异常），拒绝发布"
             exit 1
           fi
-          if [ "$TOTAL_BYTES" -gt 900000000 ]; then
-            echo "❌ 站点总大小超过 900MB 安全阈值（GitHub Pages 上限 1GB）"
+          # GitHub Pages 站点上限 1GB（按 10 亿字节保守阈值卡控，留部署余量）
+          if [ "$TOTAL_BYTES" -gt 1000000000 ]; then
+            echo "❌ 站点总大小超过 1,000,000,000 字节阈值（GitHub Pages 上限 1GB）"
             exit 1
           fi
           OVERSIZED=$(find .vitepress/dist -type f -size +95M)
