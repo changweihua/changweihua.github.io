@@ -168,7 +168,6 @@ function drawPass(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const text1 = token('--vp-c-text-1') || '#222'
   const text2 = token('--vp-c-text-2') || '#666'
   const brand = token('--vp-c-brand-1') || '#3451b2'
-  const bg = token('--vp-c-bg') || '#fff'
   const soft = token('--vp-c-bg-soft') || '#f6f6f7'
   const divider = token('--vp-c-divider') || '#e2e2e3'
 
@@ -214,25 +213,34 @@ function drawPass(ctx: CanvasRenderingContext2D, W: number, H: number) {
   roundRect(ctx, 4, 4, W - 8, H - 8, 28)
   ctx.stroke()
 
-  // 票根挖孔：圆心骑在卡片上下外边缘上，填页面背景色，只描内凹半圆弧
-  const rHole = 16
-  for (const top of [true, false]) {
-    const cy = top ? 4 : H - 4
-    ctx.beginPath()
-    ctx.arc(splitX, cy, rHole, 0, Math.PI * 2)
-    ctx.fillStyle = bg
-    ctx.fill()
+  // 票根挖孔：用 destination-out 把圆孔擦成真透明（卡片外不会产生白色像素），
+  // 再在卡片圆角裁剪区内描内凹半圆弧，保证弧线外侧没有悬空描边
+  const rHole = 20
+  const holes: Array<{ cy: number; start: number; end: number }> = [
+    { cy: 4, start: 0, end: Math.PI },
+    { cy: H - 4, start: Math.PI, end: Math.PI * 2 }
+  ]
 
+  ctx.save()
+  ctx.globalCompositeOperation = 'destination-out'
+  for (const h of holes) {
     ctx.beginPath()
-    if (top) {
-      ctx.arc(splitX, cy, rHole, 0, Math.PI, false)
-    } else {
-      ctx.arc(splitX, cy, rHole, Math.PI, Math.PI * 2, false)
-    }
+    ctx.arc(splitX, h.cy, rHole, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+
+  ctx.save()
+  roundRect(ctx, 4, 4, W - 8, H - 8, 28)
+  ctx.clip()
+  for (const h of holes) {
+    ctx.beginPath()
+    ctx.arc(splitX, h.cy, rHole, h.start, h.end, false)
     ctx.strokeStyle = divider
     ctx.lineWidth = 2
     ctx.stroke()
   }
+  ctx.restore()
 
   // 抬头
   ctx.fillStyle = brand
@@ -577,9 +585,8 @@ async function exportPng() {
     width: 20px;
     height: 20px;
     background: var(--vp-c-bg);
-    border: none;
+    border: 1px solid var(--vp-c-divider);
     border-radius: 50%;
-    box-shadow: inset 0 0 3px 1px rgba(0, 0, 0, 0.12);
   }
 
   &::before {
