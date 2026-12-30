@@ -14,13 +14,6 @@ export const head: HeadConfig[] = [
   ['meta', { name: 'apple-touch-icon-precomposed', content: '/favicon.svg' }],
   ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: 'any' }],
   ['link', { rel: 'apple-touch-icon', href: '/favicon.svg', sizes: '180x180' }],
-  [
-    'link',
-    {
-      rel: 'stylesheet',
-      href: '/Mermaid.css'
-    }
-  ],
   // [
   //   'link',
   //   {

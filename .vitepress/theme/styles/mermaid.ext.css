@@ -54,7 +54,7 @@
 .styled-mermaid,
 .mermaid-container,
 [id^='mermaid-'] {
-  font-family: XiaolaiMono, LikeJianJianTi, 'PING FANG CHANG AN', JetBrainsMapleMono !important;
+  font-family: MiSans, MapleMono, monospace !important;
 }
 
 /* 组件样式继承 */
