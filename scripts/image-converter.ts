@@ -1,367 +1,180 @@
 // image-converter.ts
-// 用法：npx ts-node image-converter.ts
-import fs from 'fs/promises';
-import { existsSync } from 'fs';
-import path from 'path';
-import sharp from 'sharp';
-import { createHash } from 'crypto';
-import { execFile } from 'child_process';
-import { promisify } from 'util';
-import { getAvifOptions, IMAGE_ENCODER_VERSION, dedupeCanonicalSources } from './image-format-config';
+// 全仓库唯一的响应式图片变体生成脚本（只生成 -Nw.webp，不生成 AVIF / JXL / 无后缀派生 WebP）
+// 用法：
+//   npm run image:convert            # 增量生成/补齐 public 下所有源图的 4 档 -Nw.webp
+//   npm run image:convert -- --force # 强制按当前参数重新编码全部 -Nw.webp
+//   npm run image:build              # 等价别名，同样指向本脚本
+//
+// 关键约束：
+// 1. 同一主文件名（stem）只选一个规范原图（png > jpg > jpeg > webp），严禁从派生有损 WebP 二次转码。
+// 2. 4 档宽度固定为 400 / 800 / 1200 / 1600，使用 withoutEnlargement（不超过原图像素宽度）。
+//    多个档位若因 withoutEnlargement 得到相同实际像素宽度，复用同一份编码 Buffer 写入全部 4 个文件名，
+//    保证前端 srcset 里的 4 个 -Nw.webp 地址全部真实存在、绝不 404。
+// 3. 全部原子写入（.tmp 后 rename），避免中断产生半截文件。
 
-const execFileAsync = promisify(execFile);
+import fs from 'fs/promises'
+import { existsSync } from 'fs'
+import path from 'path'
+import sharp from 'sharp'
+import { getWebpOptions, IMAGE_ENCODER_VERSION, dedupeCanonicalSources } from './image-format-config'
 
-// ==================== 硬编码配置（按需修改） ====================
-const PUBLIC_DIR = path.join(process.cwd(), 'public', 'images'); // 只处理 public/images
-const CACHE_FILE = path.join(process.cwd(), '.image-cache.json');
-const WIDTHS = [400, 800, 1200, 1600];
-const CONCURRENCY = 4;
+sharp.concurrency(2)
 
-// 源文件扩展名
-const SOURCE_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'];
+const PUBLIC_DIR = path.join(process.cwd(), 'public')
+const CACHE_FILE = path.join(process.cwd(), '.image-cache.json')
+const WIDTHS = [400, 800, 1200, 1600]
+const CONCURRENCY = 4
 
-// 要忽略的目录名（完整匹配）
-const IGNORED_DIRS = ['airports', 'node_modules'];
+// 不处理 gif（避免动画 gif 被压成静态图）和 svg
+const SOURCE_EXTS = ['.jpg', '.jpeg', '.png', '.webp']
+const FORCE = process.argv.includes('--force')
 
-// 格式配置
-const FORMATS = {
-  webp: { enabled: true, quality: 80, effort: 6 },
-  avif: { enabled: true, quality: 70, effort: 6 },
-  jxl: {
-    enabled: false,
-    quality: 80,
-    effort: 7,
-    progressive: true,
-    lossless: false,
-    losslessJpeg: false, // 改为 true 可对 JPEG 源图使用无损重压缩
-  },
-  original: { enabled: false, quality: 85 },
-};
-
-const FORMAT_EXTS: Record<string, string> = {
-  webp: '.webp',
-  avif: '.avif',
-  jxl: '.jxl',
-  original: '',
-};
-
-const FORCE = process.argv.includes('--force');
-
-// ==================== 工具函数 ====================
-const fileExists = (p: string): boolean => existsSync(p);
-
-const fileHash = async (filePath: string): Promise<string> => {
-  const buffer = await fs.readFile(filePath);
-  return createHash('md5').update(buffer).digest('hex');
-};
+const fileExists = (p: string): boolean => existsSync(p)
 
 const findImages = async (dir: string): Promise<string[]> => {
-  const images: string[] = [];
-  let entries;
+  const images: string[] = []
+  let entries
   try {
-    entries = await fs.readdir(dir, { withFileTypes: true });
+    entries = await fs.readdir(dir, { withFileTypes: true })
   } catch {
-    return images;
+    return images
   }
   for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
+    const fullPath = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (IGNORED_DIRS.includes(entry.name) || entry.name.startsWith('.')) continue;
-      images.push(...(await findImages(fullPath)));
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
+      images.push(...(await findImages(fullPath)))
     } else if (entry.isFile() && SOURCE_EXTS.includes(path.extname(entry.name).toLowerCase())) {
-      // ✅ 忽略已生成的宽度变体文件（例如 photo-400w.jpg 或 photo-800w.avif）
-      const nameWithoutExt = path.basename(entry.name, path.extname(entry.name));
-      if (/-\d+w$/.test(nameWithoutExt)) {
-        continue;
-      }
-      images.push(fullPath);
+      const stem = path.basename(entry.name, path.extname(entry.name))
+      if (/-\d+w$/i.test(stem)) continue
+      images.push(fullPath)
     }
   }
-  // 按「目录 + 主文件名」去重：优先 png/jpg 原图，避免 foo.webp 派生图与 foo.jpg 争抢覆盖同名 .avif
-  return dedupeCanonicalSources(images);
-};
+  return dedupeCanonicalSources(images)
+}
 
-const getOutputPath = (base: string, width: number, format: string, origExt?: string): string => {
-  const ext = format === 'original' ? (origExt ?? '.jpg') : FORMAT_EXTS[format];
-  return `${base}-${width}w${ext}`;
-};
-
-// ==================== 格式生成函数 ====================
-async function generateSharpFormat(
-  input: string,
-  output: string,
-  width: number,
-  format: 'webp' | 'avif' | 'jpeg' | 'png',
-  quality: number,
-  effort?: number
-): Promise<boolean> {
+async function writeFileAtomic(targetPath: string, data: Buffer): Promise<void> {
+  const tmpPath = `${targetPath}.tmp-${process.pid}-${Math.random().toString(36).slice(2, 8)}`
   try {
-    const pipeline = sharp(input).rotate().resize(width, null, { withoutEnlargement: true });
-    switch (format) {
-      case 'webp': await pipeline.webp({ quality, effort: effort ?? 4 }).toFile(output); break;
-      case 'avif': await pipeline.avif(getAvifOptions(path.extname(input))).toFile(output); break;
-      case 'jpeg': await pipeline.jpeg({ quality }).toFile(output); break;
-      case 'png': await pipeline.png({ quality }).toFile(output); break;
-    }
-    return true;
+    await fs.writeFile(tmpPath, data)
+    await fs.rename(tmpPath, targetPath)
   } catch (e) {
-    console.error(`[${format}] ${path.basename(output)}:`, (e as Error).message);
-    return false;
+    await fs.unlink(tmpPath).catch(() => {})
+    throw e
   }
 }
 
-/**
- * 原有的 cjxl 编码逻辑（严格保留）
- * @param inputPath  临时文件路径（已缩放的 JPEG 或 PNG）
- * @param outputPath 最终 .jxl 路径
- * @param metadata   原图元数据（未使用，保留兼容）
- * @param originalFileSize 原图大小（未使用，保留兼容）
- * @param isJpeg     临时文件是否为 JPEG 格式
- */
-async function generateJXLImage(
-  inputPath: string,
-  outputPath: string,
-  metadata: sharp.Metadata,
-  originalFileSize: number,
-  isJpeg: boolean
-): Promise<boolean> {
-  try {
-    console.log(`  编码JXL: ${path.basename(outputPath)}`);
+async function generateWebpWidths(input: string, base: string): Promise<void> {
+  const meta = await sharp(input).metadata()
+  const swapDims = meta.orientation !== undefined && meta.orientation >= 5 && meta.orientation <= 8
+  const rotatedWidth = (swapDims ? meta.height : meta.width) || 0
 
-    const baseArgs = [
-      inputPath,
-      outputPath,
-      `--effort=${FORMATS.jxl.effort}`,
-      '--num_threads=0',
-    ];
-
-    if (isJpeg) {
-      // JPEG：使用无损重压缩
-      baseArgs.push('--quality=100', '--lossless_jpeg=1');
-      console.log(`  编码JXL (JPEG无损模式): ${path.basename(outputPath)}`);
-    } else {
-      // 非JPEG
-      if (FORMATS.jxl.lossless) {
-        baseArgs.push('--lossless');
-      } else {
-        baseArgs.push(`--quality=${FORMATS.jxl.quality}`);
-      }
-      console.log(`  编码JXL (标准模式): ${path.basename(outputPath)}`);
+  const bufferByOutWidth = new Map<number, Buffer>()
+  for (const w of WIDTHS) {
+    const outW = rotatedWidth > 0 ? Math.min(w, rotatedWidth) : w
+    let buf = bufferByOutWidth.get(outW)
+    if (!buf) {
+      buf = await sharp(input)
+        .rotate()
+        .resize(w, null, { withoutEnlargement: true })
+        .webp(getWebpOptions())
+        .toBuffer()
+      bufferByOutWidth.set(outW, buf)
     }
-
-    if (FORMATS.jxl.progressive) {
-      baseArgs.push('--progressive');
-    }
-
-    baseArgs.push('-v');
-
-    const { stderr } = await execFileAsync('cjxl', baseArgs);
-
-    if (await fileExists(outputPath)) {
-      const stats = await fs.stat(outputPath);
-      const savings =
-        originalFileSize > 0
-          ? (((originalFileSize - stats.size) / originalFileSize) * 100).toFixed(1)
-          : '0.0';
-      console.log(`    ✅ JXL生成成功: ${(stats.size / 1024).toFixed(1)}KB (节省${savings}%)`);
-      if (stderr && stderr.trim()) {
-        const warnings = stderr
-          .split('\n')
-          .filter((line: string) => line.includes('WARNING:') || line.includes('Warning:'));
-        if (warnings.length > 0) console.log(`    警告: ${warnings.join('; ')}`);
-      }
-      return true;
-    } else {
-      console.warn(`    ❌ JXL输出文件未创建`);
-      return false;
-    }
-  } catch (error: any) {
-    if (error.code === 'ENOENT') {
-      console.error(`    ❌ 错误: 未找到 'cjxl' 命令。请先安装 libjxl。`);
-      console.error(`        安装方法:`);
-      console.error(`        Ubuntu/Debian: sudo apt update && sudo apt install libjxl-tools`);
-      console.error(`        macOS: brew install jxl`);
-      console.error(`        Windows: 从 https://github.com/libjxl/libjxl/releases 下载`);
-      console.error(`        源码编译: 参考 https://github.com/libjxl/libjxl`);
-    } else if (error.stderr) {
-      const errorMsg = error.stderr.toString().trim();
-      console.warn(
-        `    ❌ JXL编码失败: ${errorMsg.substring(0, 200)}${errorMsg.length > 200 ? '...' : ''}`
-      );
-    } else {
-      console.warn(`    ❌ JXL编码失败: ${error.message}`);
-    }
-    return false;
+    await writeFileAtomic(`${base}-${w}w.webp`, buf)
   }
 }
 
-// ==================== 单张处理 ====================
-async function processImage(filePath: string, cache: any): Promise<boolean> {
-  const ext = path.extname(filePath).toLowerCase();
-  if (!SOURCE_EXTS.includes(ext)) return false;
+async function processImage(filePath: string, cache: Record<string, any>): Promise<'changed' | 'skipped' | 'error'> {
+  const ext = path.extname(filePath).toLowerCase()
+  if (!SOURCE_EXTS.includes(ext)) return 'skipped'
 
-  const dir = path.dirname(filePath);
-  const base = path.join(dir, path.basename(filePath, ext));
-  const isWebp = ext === '.webp';
-  const isJpeg = ['.jpg', '.jpeg'].includes(ext);
+  const dir = path.dirname(filePath)
+  const base = path.join(dir, path.basename(filePath, ext))
 
   try {
-    const stat = await fs.stat(filePath);
-    const { mtimeMs, size } = stat;
-    const metadata = await sharp(filePath).metadata();
+    const stat = await fs.stat(filePath)
+    const { mtimeMs, size } = stat
 
-    // 缓存快速跳过（编码参数版本或源图变更、或 --force 时不跳过）
-    const cached = cache[filePath];
-    if (!FORCE && cached && cached.encoderVersion === IMAGE_ENCODER_VERSION && cached.mtimeMs === mtimeMs && cached.size === size) {
-      const ok = WIDTHS.every((w: number) => {
-        const wc = cached.widths?.find((c: any) => c.width === w);
-        if (!wc) return false;
-        const needed = [];
-        if (FORMATS.webp.enabled && !isWebp) needed.push('webp');
-        if (FORMATS.avif.enabled) needed.push('avif');
-        if (FORMATS.jxl.enabled) needed.push('jxl');
-        if (FORMATS.original.enabled) needed.push('original');
-        return needed.every((f: string) => wc.generated[f] && fileExists(getOutputPath(base, w, f, ext)));
-      });
-      if (ok) {
-        console.log(`⏭️  跳过: ${path.basename(filePath)}`);
-        return false;
-      }
+    const outputsExist = WIDTHS.every(w => fileExists(`${base}-${w}w.webp`))
+    const cached = cache[filePath]
+    if (
+      !FORCE &&
+      cached &&
+      cached.encoderVersion === IMAGE_ENCODER_VERSION &&
+      cached.mtimeMs === mtimeMs &&
+      cached.size === size &&
+      outputsExist
+    ) {
+      return 'skipped'
     }
 
-    const hash = await fileHash(filePath);
-    console.log(`🔄 处理: ${path.basename(filePath)} (${Math.round(size / 1024)}KB)`);
+    await generateWebpWidths(filePath, base)
 
-    const widthsData = [];
-    let changed = false;
-
-    for (const w of WIDTHS) {
-      const gen: Record<string, boolean> = {};
-
-      // WebP
-      if (FORMATS.webp.enabled && !isWebp) {
-        gen.webp = await generateSharpFormat(
-          filePath, getOutputPath(base, w, 'webp'), w, 'webp',
-          FORMATS.webp.quality, FORMATS.webp.effort
-        );
-      }
-
-      // AVIF
-      if (FORMATS.avif.enabled) {
-        gen.avif = await generateSharpFormat(
-          filePath, getOutputPath(base, w, 'avif'), w, 'avif',
-          FORMATS.avif.quality, FORMATS.avif.effort
-        );
-      }
-
-      // JXL（适配多宽度：先缩放为临时文件，再调用你的原始函数）
-      if (FORMATS.jxl.enabled) {
-        const tmpExt = isJpeg ? '.tmp.jpg' : '.tmp.png';
-        const tmpFile = getOutputPath(base, w, 'jxl') + tmpExt;
-        const jxlOut = getOutputPath(base, w, 'jxl');
-
-        // 缩放并保存临时文件
-        if (isJpeg) {
-          await sharp(filePath)
-            .resize(w, null, { withoutEnlargement: true })
-            .jpeg({ quality: 100 })
-            .toFile(tmpFile);
-        } else {
-          await sharp(filePath)
-            .resize(w, null, { withoutEnlargement: true })
-            .png()
-            .toFile(tmpFile);
-        }
-
-        // 调用你原有的 generateJXLImage
-        gen.jxl = await generateJXLImage(
-          tmpFile,
-          jxlOut,
-          metadata,
-          size,
-          isJpeg, // 临时文件是 JPEG → true
-        );
-
-        // 清理临时文件
-        try { await fs.unlink(tmpFile); } catch { /* ignore */ }
-      }
-
-      // 原始缩放版
-      if (FORMATS.original.enabled) {
-        const origFmt = isWebp ? 'png' : (isJpeg ? 'jpeg' : ext.slice(1));
-        gen.original = await generateSharpFormat(
-          filePath, getOutputPath(base, w, 'original', ext), w,
-          origFmt as 'jpeg' | 'png', FORMATS.original.quality
-        );
-      }
-
-      changed = changed || Object.values(gen).some(Boolean);
-      widthsData.push({ width: w, generated: gen });
+    cache[filePath] = {
+      mtimeMs,
+      size,
+      encoderVersion: IMAGE_ENCODER_VERSION,
+      widths: WIDTHS,
     }
-
-    cache[filePath] = { hash, mtimeMs, size, encoderVersion: IMAGE_ENCODER_VERSION, widths: widthsData };
-    return changed;
+    return 'changed'
   } catch (e) {
-    console.error(`❌ 处理失败 ${path.basename(filePath)}:`, (e as Error).message);
-    return false;
+    console.error(`❌ 处理失败 ${filePath}:`, (e as Error).message)
+    return 'error'
   }
 }
 
-// ==================== 并发执行 ====================
-async function runWithConcurrency(items: string[], handler: (item: string) => Promise<boolean>, limit: number) {
-  const errors: string[] = [];
-  let done = 0, skip = 0;
-  const queue = [...items];
+async function runWithConcurrency(items: string[], cache: Record<string, any>, limit: number) {
+  const errors: string[] = []
+  let done = 0, skip = 0, failed = 0
+  const queue = [...items]
+  const startedAt = Date.now()
   const worker = async () => {
     while (queue.length > 0) {
-      const item = queue.shift()!;
+      const item = queue.shift()!
       try {
-        if (await handler(item)) {
-          done++;
-        } else {
-          skip++;
-        }
-      } catch (e) { errors.push(`${e}`); }
+        const r = await processImage(item, cache)
+        if (r === 'changed') done++
+        else if (r === 'skipped') skip++
+        else failed++
+      } catch (e) {
+        errors.push(`${e}`)
+        failed++
+      }
+      const processed = done + skip + failed
+      if (processed % 50 === 0 || processed === items.length) {
+        console.log(`📊 进度 ${processed}/${items.length} | 更新 ${done} 跳过 ${skip} 失败 ${failed} | 耗时 ${((Date.now() - startedAt) / 1000).toFixed(1)}s`)
+      }
     }
-  };
-  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
-  await Promise.all(workers);
-  return { done, skip, errors };
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()))
+  return { done, skip, failed, errors }
 }
 
-// ==================== 缓存文件 ====================
 async function loadCache() {
   try {
-    await fs.mkdir(path.dirname(CACHE_FILE), { recursive: true });
-    return JSON.parse(await fs.readFile(CACHE_FILE, 'utf-8'));
-  } catch { return {}; }
-}
-async function saveCache(cache: any) {
-  await fs.mkdir(path.dirname(CACHE_FILE), { recursive: true });
-  await fs.writeFile(CACHE_FILE, JSON.stringify(cache, null, 2));
+    return JSON.parse(await fs.readFile(CACHE_FILE, 'utf-8'))
+  } catch {
+    return {}
+  }
 }
 
-// ==================== 主程序 ====================
+async function saveCache(cache: Record<string, any>) {
+  await fs.writeFile(CACHE_FILE, JSON.stringify(cache, null, 2))
+}
+
 (async () => {
-  console.log('🖼️  图片格式转换工具');
-  console.log(`📁 图片目录: ${PUBLIC_DIR}`);
-  console.log(`📏 生成宽度: [${WIDTHS.join(', ')}]`);
-  console.log(`⛔ 忽略目录: [${IGNORED_DIRS.join(', ')}]`);
-  console.log(`⚡ 并发数:   ${CONCURRENCY}\n`);
+  console.log('🖼️  WebP 响应式变体生成（唯一脚本）')
+  console.log(`📁 图片目录: ${PUBLIC_DIR} | 宽度: [${WIDTHS.join(', ')}] | FORCE: ${FORCE}`)
 
-  let cache = await loadCache();
-  console.log(`📦 缓存条目: ${Object.keys(cache).length}`);
+  const cache = await loadCache()
+  const images = await findImages(PUBLIC_DIR)
+  console.log(`🔍 规范源图（去重后）: ${images.length} 个`)
 
-  const images = await findImages(PUBLIC_DIR);
-  console.log(`🔍 找到图片: ${images.length}\n`);
-  if (images.length === 0) return;
+  const { done, skip, failed, errors } = await runWithConcurrency(images, cache, CONCURRENCY)
+  await saveCache(cache)
 
-  const handler = (img: string) => processImage(img, cache);
-  const { done, skip, errors } = await runWithConcurrency(images, handler, CONCURRENCY);
-
-  await saveCache(cache);
-
-  console.log('\n✅ 完成!');
-  console.log(`   已处理: ${done}  跳过: ${skip}  错误: ${errors.length}`);
-  if (errors.length > 0) console.log('   错误详情:', errors);
-})();
+  console.log(`✅ 完成：更新 ${done}，跳过 ${skip}，失败 ${failed}，队列异常 ${errors.length}`)
+  if (errors.length > 0) console.log('错误详情:', errors.slice(0, 10))
+  if (failed > 0) process.exitCode = 1
+})()

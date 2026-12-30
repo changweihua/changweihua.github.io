@@ -3,27 +3,27 @@ import path from 'path'
 import type sharp from 'sharp'
 
 /**
- * AVIF 编码统一配置（供 image-converter.ts / optimize-images.ts / regenerate-avif.ts 共用）
+ * WebP 编码统一配置（全仓库唯一宽度变体生成脚本为 scripts/image-converter.ts）
  *
- * 为什么 PNG 和 JPG 分开配：
- * - PNG 多为截图、流程图、UI 界面，含细彩线和彩色小字。默认 quality:70 + 4:2:0 会把色度分辨率砍半，
- *   实测可见 PSNR 只有 25~27dB（红箭头变淡、彩色文字发虚）。q80 + 4:4:4 后 PSNR 提升到 36~44dB。
- * - JPG 多为照片，对色度子采样不敏感，保持 q70 + 默认 4:2:0 控制产物总体积（GitHub Pages 上限 1GB）。
+ * 为什么主力用 WebP 而不是全量 AVIF：
+ * - AVIF 在 PNG 截图上需要 q80 + 4:4:4 才不失真，体积与编码耗时大幅上升（全量 4 档约 285MB，编码近 1 小时），
+ *   直接冲击 GitHub Pages 1GB 部署上限。
+ * - WebP q80 对照片与截图都稳定，编码为毫秒~百毫秒级，4 档 -Nw.webp 总量可控。
  */
-export const AVIF_CONFIG = {
-  png: { quality: 80, effort: 4, chromaSubsampling: '4:4:4' },
-  photo: { quality: 70, effort: 6 },
+export const WEBP_CONFIG = {
+  quality: 80,
+  effort: 4,
 } as const
 
-// 编码参数或源图选择规则变更时递增此版本号，让脚本缓存自动失效重生成
-export const IMAGE_ENCODER_VERSION = '2026-12-avif-v2-png-q80-444-photo-q70'
-
-export function getAvifOptions(sourceExt: string): sharp.AvifOptions {
-  return sourceExt.toLowerCase() === '.png' ? { ...AVIF_CONFIG.png } : { ...AVIF_CONFIG.photo }
+export function getWebpOptions(): sharp.WebpOptions {
+  return { ...WEBP_CONFIG }
 }
 
+// 编码参数或源图选择规则变更时递增此版本号，让脚本缓存自动失效重生成
+export const IMAGE_ENCODER_VERSION = '2026-12-webp-v1-q80-effort4'
+
 // 同源图优先级：无损原图优先于 JPG，绝不在有原图时选用派生的有损 WebP
-export const SOURCE_PRIORITY = ['.png', '.jpg', '.jpeg', '.bmp', '.tiff', '.gif', '.webp']
+export const SOURCE_PRIORITY = ['.png', '.jpg', '.jpeg', '.bmp', '.tiff', '.webp']
 
 const dirListCache = new Map<string, Map<string, string>>()
 
@@ -66,7 +66,7 @@ export function resolveCanonicalSource(dir: string, stem: string): string | null
 
 /**
  * 把一批候选源文件按「目录 + 主文件名」去重，每个输出基名只保留一个规范原图。
- * 消除 foo.jpg 与 foo.webp 并发覆盖同一个 foo-400w.avif 的竞态问题。
+ * 消除 foo.jpg 与派生 foo.webp 并发覆盖同一个 foo-400w.webp 的竞态问题。
  */
 export function dedupeCanonicalSources(filePaths: string[]): string[] {
   const groups = new Map<string, string[]>()
@@ -86,5 +86,5 @@ export function dedupeCanonicalSources(filePaths: string[]): string[] {
     })
     picked.push(group[0])
   }
-  return picked.sort()
+  return picked.toSorted()
 }

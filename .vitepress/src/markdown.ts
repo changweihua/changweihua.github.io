@@ -104,8 +104,8 @@ const markdown: MarkdownOptions | undefined = {
     md.use(articleCoverPlugin)
     md.use(picturePlugin, {
       containerClasses: ['figure-list', 'image-gallery', 'custom-container'],
-      // 插件只认 formats；JXL 浏览器支持差，不再生成/输出 JXL 变体
-      formats: ['avif', 'webp'],
+      // WebP 主力：全站只输出 WebP <source>，缺失变体自动回退 <img> 原图
+      formats: ['webp'],
       figureClass: 'custom-figure',
       pictureClass: 'custom-picture',
       imgClass: 'custom-img',

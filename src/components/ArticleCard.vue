@@ -238,12 +238,8 @@ onUnmounted(() => {
 
   .card .card__img,
   .card .card__img--hover {
+    /* WebP 主力默认封面（-800w.webp 由 image-converter.ts 统一生成） */
     background-image: url('/images/default-cover-800w.webp');
-    /* 现代浏览器优先使用AVIF，然后是WebP */
-      background-image: url("/images/default-cover-800w.avif");
-      background-image:
-        -webkit-image-set(url("/images/default-cover-800w.avif") type("image/avif"),
-          url("/images/default-cover.webp") type("image/webp"));
   }
 
   .card__img {

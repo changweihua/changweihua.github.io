@@ -43,25 +43,18 @@
                   class="rounded-sm object-cover transition-transform duration-500 group-hover:scale-105"
                 >
                   <picture class="vp-picture">
-                    <!-- 格式降级：AVIF → WebP → 原始格式 -->
+                    <!-- WebP 主力：仅输出已生成的 -Nw.webp 变体，兜底为 <img> 原图 -->
                     <source
-                      :srcset="buildSrcset(item.cover, 'avif')"
-                      type="image/avif"
-                      sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                    <source
+                      v-if="buildSrcset(item.cover, 'webp')"
                       :srcset="buildSrcset(item.cover, 'webp')"
                       type="image/webp"
                       sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
-                    <!-- 兜底 <img>，同样带上原始格式的 srcset -->
                     <img
                       class="rounded-sm object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
                       :src="item.cover"
-                      :srcset="buildSrcset(item.cover, getOriginalExt(item.cover))"
-                      sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       :alt="item.coverAlt"
                     />
                   </picture>
@@ -145,24 +138,13 @@ function getBasePath(filePath: string): string {
 }
 
 /**
- * 获取原始图片的扩展名（不含点号）
- * 如 'photo.jpg' -> 'jpg'
- */
-function getOriginalExt(filePath: string): string {
-  if (!filePath) return 'jpg'
-  const ext = filePath.split('.').pop()
-  return ext || 'jpg'
-}
-
-/**
- * 构建 srcset 属性值
+ * 构建 srcset 属性值（仅用于本地 public 图片；外链和 data URI 交给 <img src> 直接显示）
  * @param filePath 原始图片路径，如 '/images/photo.jpg'
  * @param ext 目标格式扩展名，如 'webp'（不含点号）
  * @returns 如 '/images/photo-400w.webp 400w, /images/photo-800w.webp 800w, ...'
  */
 function buildSrcset(filePath: string, ext: string): string {
-  // data URI 封面没有对应的响应式文件，交给 <img src> 直接显示
-  if (!filePath || filePath.startsWith('data:')) return ''
+  if (!filePath || filePath.startsWith('data:') || /^https?:\/\//i.test(filePath)) return ''
   const base = getBasePath(filePath)
   return WIDTHS.map(w => `${base}-${w}w.${ext} ${w}w`).join(', ')
 }

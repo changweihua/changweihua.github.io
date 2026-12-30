@@ -22,9 +22,9 @@ function getZoom() {
 
 function attachZoom(ref: Element | ComponentPublicInstance | null) {
   const img = ref as HTMLImageElement | null
-  const zoom = getZoom()
-  if (img) zoom.attach(img)
-  else zoom.detach()
+  const zoomInstance = getZoom()
+  if (img) zoomInstance.attach(img)
+  else zoomInstance.detach()
 }
 
 watch(
@@ -35,7 +35,6 @@ watch(
 // ✅ 显式类型提取（也可在模板中直接用 as string）
 const src = computed(() => attrs.src as string | undefined)
 const alt = computed(() => attrs.alt as string | undefined)
-const sizes = computed(() => (attrs.sizes as string | undefined) || '100vw')
 
 function buildSrcset(baseName: string, format: string, widths: number[]): string {
   return widths.map(w => `/images/${baseName}-${w}w.${format} ${w}w`).join(', ')
@@ -43,42 +42,29 @@ function buildSrcset(baseName: string, format: string, widths: number[]): string
 
 const baseName = computed(() => {
   if (!src.value) return ''
+  // SVG / 外链 / data URI 不生成位图 -Nw.webp 变体，直接走 <img> 原图，避免 <source> 指向 404
+  if (!/\.(jpe?g|png|webp)$/i.test(src.value)) return ''
+  if (/^(https?:)?\/\//i.test(src.value) || src.value.startsWith('data:')) return ''
   const fileName = src.value.split(/[\\/]/).pop() || ''
   const dotIndex = fileName.lastIndexOf('.')
   return dotIndex === -1 ? fileName : fileName.substring(0, dotIndex)
 })
 
-// 原始格式扩展名
-const originalExt = computed(() => {
-  if (!src.value) return 'jpg'
-  return src.value.split('.').pop() || 'jpg'
-})
 </script>
 
 <template>
   <figure class="vp-image medium-zoom-image" data-zoomable>
     <picture class="vp-picture">
+      <!-- WebP 主力：-Nw.webp 变体由 scripts/image-converter.ts 统一生成（4 档齐全，不放大）；SVG/外链不输出 source -->
       <source
-        :ref="attachZoom"
-        :srcset="baseName ? buildSrcset(baseName, 'jxl', props.widths) : undefined"
-        type="image/jxl"
-      />
-      <source
-        :ref="attachZoom"
-        :srcset="baseName ? buildSrcset(baseName, 'webp', props.widths) : undefined"
+        v-if="baseName"
+        :srcset="buildSrcset(baseName, 'webp', props.widths)"
         type="image/webp"
-      />
-      <source
-        :ref="attachZoom"
-        :srcset="baseName ? buildSrcset(baseName, 'avif', props.widths) : undefined"
-        type="image/avif"
       />
       <img
         :ref="attachZoom"
         :src="src"
         :alt="alt"
-        :srcset="baseName ? buildSrcset(baseName, originalExt, props.widths) : undefined"
-        :sizes="sizes"
         class="vp-img medium-zoom-image"
         loading="lazy"
         decoding="async"

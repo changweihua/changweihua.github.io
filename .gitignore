@@ -28,3 +28,4 @@ codewhale-tui-windows-x64.exe
 /.vitepress/dist-failed-round2
 /.vitepress/dist-failed-round2b
 /.vitepress/dist-final-prev
+.image-cache.json

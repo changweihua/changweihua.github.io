@@ -35,7 +35,7 @@ type ResolvedOptions = Required<PicturePluginOptions>;
 // --------------------- 默认值 ---------------------
 const DEFAULT_OPTS: ResolvedOptions = {
   publicDir: path.join(process.cwd(), 'public'),
-  formats: ['avif', 'webp', 'jxl'],
+  formats: ['webp'],
   widths: [400, 800, 1200, 1600],
   defaultSizes: '100vw',
   figureClass: 'vp-image',
@@ -49,14 +49,24 @@ const DEFAULT_OPTS: ResolvedOptions = {
 
 // --------------------- 工具函数 ---------------------
 const fileExists = (() => {
-  const cache = new Map<string, boolean>();
+  const cache = new Set<string>();
   return (p: string): boolean => {
-    if (cache.has(p)) return cache.get(p)!;
+    if (cache.has(p)) return true;
     const ok = fs.existsSync(p);
-    cache.set(p, ok);
+    // 只缓存正向命中：dev 下新生成的变体文件可以即时生效，不被旧的 false 缓存挡住
+    if (ok) cache.add(p);
     return ok;
   };
 })();
+
+/** markdown-it normalizeLink 会把非 ASCII 字符转成 %XX，查磁盘前必须先解码 */
+function safeDecodePath(p: string): string {
+  try {
+    return decodeURIComponent(p);
+  } catch {
+    return p;
+  }
+}
 
 function escapeHtml(s: string): string {
   return s
@@ -82,7 +92,7 @@ function resolveImagePaths(
 
   // 绝对路径 (/images/xxx.jpg)
   if (src.startsWith('/')) {
-    const fsPath = path.join(options.publicDir, src.slice(1))
+    const fsPath = path.join(options.publicDir, safeDecodePath(src.slice(1)))
     return { fsPath, webSrc: src, isExternal: false }
   }
 
@@ -92,7 +102,7 @@ function resolveImagePaths(
     baseDir = path.dirname(env.filePath)
   }
 
-  const fsPath = path.resolve(baseDir, src)
+  const fsPath = path.resolve(baseDir, safeDecodePath(src))
 
   // 尝试将路径转换为相对于public目录的web路径
   let webSrc = src
@@ -144,9 +154,16 @@ function buildPicture(
   // 现代格式 <source> 列表
   const sources: string[] = [];
   const formatMap: { fmt: string; type: string }[] = [];
-  if (opts.formats.includes('avif')) formatMap.push({ fmt: 'avif', type: 'image/avif' });
-  if (opts.formats.includes('webp')) formatMap.push({ fmt: 'webp', type: 'image/webp' });
-  if (opts.formats.includes('jxl')) formatMap.push({ fmt: 'jxl', type: 'image/jxl' });
+  const mimeTypes: Record<string, string> = {
+    avif: 'image/avif',
+    webp: 'image/webp',
+    jxl: 'image/jxl',
+  };
+  // 严格按 opts.formats 声明顺序输出 <source>（<picture> 命中第一个支持的格式即停止）
+  for (const fmt of opts.formats) {
+    const type = mimeTypes[fmt];
+    if (type) formatMap.push({ fmt, type });
+  }
 
   for (const { fmt, type } of formatMap) {
     const srcset = buildSrcset(baseName, opts.widths, fmt, opts.publicDir);
